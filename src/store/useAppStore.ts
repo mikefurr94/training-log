@@ -419,7 +419,7 @@ export const useAppStore = create<AppStore>()(
       setGoogleCalendarConnected: (connected: boolean) => set({ googleCalendarConnected: connected }),
 
       // ── Feature Flags ─────────────────────────────────────────────────────
-      featureFlags: { chatEnabled: true } as FeatureFlags,
+      featureFlags: { chatEnabled: true, runPaceEnabled: false, scheduledTimeEnabled: false } as FeatureFlags,
       setFeatureFlag: (key: keyof FeatureFlags, value: boolean) =>
         set((state) => ({ featureFlags: { ...state.featureFlags, [key]: value } })),
 

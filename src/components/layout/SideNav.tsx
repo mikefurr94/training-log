@@ -115,6 +115,8 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
 
   const flags: { key: keyof FeatureFlags; label: string; description: string }[] = [
     { key: 'chatEnabled', label: 'AI Chat', description: 'Coach chat interface' },
+    { key: 'runPaceEnabled', label: 'Run Pace', description: 'Target pace on planned runs' },
+    { key: 'scheduledTimeEnabled', label: 'Scheduled Time', description: 'Time of day on planned activities' },
   ]
 
   return (
