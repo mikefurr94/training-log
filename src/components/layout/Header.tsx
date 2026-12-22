@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { parseISO, format } from 'date-fns'
 import { useAppStore } from '../../store/useAppStore'
-import { useCalendarRange } from '../../hooks/useCalendarRange'
-import { getDateRange } from '../../utils/dateUtils'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import ViewToggle from '../ui/ViewToggle'
 import ActivityFilters from '../ui/ActivityFilters'
-import { HabitViewToggle, HabitWeekNav } from '../habits/HabitControls'
-import { useHabitStore } from '../../store/useHabitStore'
-import type { AppMode } from '../../store/types'
+import PeriodNav from '../ui/PeriodNav'
+import SegmentedControl from '../ui/SegmentedControl'
+import { HabitViewToggle } from '../habits/HabitControls'
+import type { AppMode, ReviewScope } from '../../store/types'
 
 // ── Tab SVG Icons (same style as SideNav) ────────────────────────────────────
 
@@ -87,6 +85,12 @@ const TRAINING_TABS: { mode: AppMode; label: string; Icon: React.FC<{ color: str
   { mode: 'habits',    label: 'Habits',    Icon: IconHabits },
 ]
 
+const REVIEW_SCOPES: { value: ReviewScope; label: string }[] = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'quarter', label: 'Quarter' },
+]
+
 export default function Header() {
   const isMobile = useIsMobile()
   const activeApp = useAppStore((s) => s.activeApp)
@@ -99,37 +103,20 @@ export default function Header() {
 // ── Desktop Header ──────────────────────────────────────────────────────────
 
 function DesktopHeader() {
-  const isLoading = useAppStore((s) => s.isLoading)
-  const navigate = useAppStore((s) => s.navigate)
-  const goToToday = useAppStore((s) => s.goToToday)
   const distanceUnit = useAppStore((s) => s.distanceUnit)
   const setDistanceUnit = useAppStore((s) => s.setDistanceUnit)
   const activeApp = useAppStore((s) => s.activeApp)
   const appMode = useAppStore((s) => s.appMode)
   const showPlan = useAppStore((s) => s.showPlan)
   const toggleShowPlan = useAppStore((s) => s.toggleShowPlan)
-  const { label } = useCalendarRange()
 
   const isTraining = activeApp === 'training'
+  const reviewScope = useAppStore((s) => s.reviewScope)
+  const setReviewScope = useAppStore((s) => s.setReviewScope)
   const isHabitsMode = isTraining && appMode === 'habits'
-  const habitView = useHabitStore((s) => s.habitView)
   const isCalendarMode = isTraining && appMode === 'calendar'
-  const isGridMode = isTraining && appMode === 'grid'
-  const showCalendarNav = isTraining && (appMode === 'calendar' || appMode === 'grid')
+  const showPeriodNav = isTraining && appMode !== 'predictor'
   const showFilters = isTraining && (appMode === 'calendar' || appMode === 'grid' || appMode === 'dashboard' || appMode === 'review')
-
-  // Grid view uses quarter navigation — compute a quarter label from the anchor
-  const anchorDate = useAppStore((s) => s.anchorDate)
-  const currentView = useAppStore((s) => s.currentView)
-  const anchor = parseISO(anchorDate)
-  const gridLabel = `Q${Math.ceil((anchor.getMonth() + 1) / 3)} ${format(anchor, 'yyyy')}`
-  const navLabel = isGridMode ? gridLabel : label
-
-  // Hide "Today" button when the current view already contains today
-  const today = new Date()
-  const isViewingToday = isGridMode
-    ? anchor.getFullYear() === today.getFullYear()
-    : (() => { const { start, end } = getDateRange(currentView, anchor); return today >= start && today <= end })()
 
   return (
     <header style={{
@@ -146,34 +133,7 @@ function DesktopHeader() {
       overflow: 'visible',
       minWidth: 0,
     }}>
-      {showCalendarNav && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 4 }}>
-          {!isViewingToday && (
-            <button onClick={goToToday} style={{
-              padding: '4px 10px', borderRadius: 'var(--radius-sm)',
-              fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)',
-              color: 'var(--color-text-secondary)', background: 'transparent',
-              border: '1px solid var(--color-border)', cursor: 'pointer', whiteSpace: 'nowrap',
-            }}>Today</button>
-          )}
-          <div style={{ display: 'grid', gridTemplateColumns: '28px 100px 28px', alignItems: 'center', gap: 4 }}>
-            <NavButton onClick={() => navigate('prev')} label="Previous period">‹</NavButton>
-            <span style={{
-              fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-semibold)',
-              color: 'var(--color-text-primary)', textAlign: 'center',
-              letterSpacing: '-0.2px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              gap: 5, whiteSpace: 'nowrap',
-            }}>
-              {isLoading && <Spinner />}
-              {navLabel}
-            </span>
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-            <NavButton onClick={() => navigate('next')} label="Next period">›</NavButton>
-          </div>
-        </div>
-      )}
-
-      {isHabitsMode && habitView === 'week' && <HabitWeekNav />}
+      {showPeriodNav && <PeriodNav />}
 
       <div style={{ flex: 1 }} />
 
@@ -215,6 +175,10 @@ function DesktopHeader() {
           <ViewToggle />
           <div style={{ width: 1, height: 28, background: 'var(--color-border)' }} />
         </>
+      )}
+
+      {isTraining && appMode === 'review' && (
+        <SegmentedControl label="Review period" options={REVIEW_SCOPES} value={reviewScope} onChange={setReviewScope} />
       )}
 
       {isTraining && appMode !== 'habits' && (
@@ -280,6 +244,9 @@ function MobileHeader() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
           }}>⋯</button>
         </div>
+        {isTraining && appMode !== 'predictor' && (
+          <div style={{ padding: '0 12px 10px' }}><PeriodNav fullWidth /></div>
+        )}
       </header>
 
       {/* Expandable menu */}
@@ -411,45 +378,5 @@ export function MobileTabBar() {
         )
       })}
     </nav>
-  )
-}
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function Spinner({ size = 10 }: { size?: number }) {
-  return (
-    <span style={{
-      width: size, height: size,
-      border: `${Math.max(1.5, size / 5)}px solid var(--color-border)`,
-      borderTopColor: 'var(--color-accent)',
-      borderRadius: '50%',
-      display: 'inline-block',
-      animation: 'spin 0.7s linear infinite',
-      flexShrink: 0,
-    }} />
-  )
-}
-
-function tabStyle(active: boolean): React.CSSProperties {
-  return {
-    display: 'flex', alignItems: 'center', gap: 4, padding: '5px 8px', borderRadius: 7,
-    fontSize: 12,
-    fontWeight: active ? 'var(--font-weight-semibold)' : 'var(--font-weight-medium)',
-    color: active ? 'var(--color-text-inverse)' : 'var(--color-text-secondary)',
-    background: active ? 'var(--color-accent)' : 'transparent',
-    transition: 'all var(--transition-fast)', whiteSpace: 'nowrap',
-    boxShadow: active ? '0 1px 3px rgba(99,102,241,0.3)' : 'none',
-    border: 'none', cursor: 'pointer',
-  }
-}
-
-function NavButton({ onClick, label, children, disabled }: { onClick: () => void; label: string; children: React.ReactNode; disabled?: boolean }) {
-  return (
-    <button onClick={onClick} aria-label={label} disabled={disabled} style={{
-      width: 28, height: 28, borderRadius: 'var(--radius-sm)',
-      background: 'transparent', border: '1px solid var(--color-border)',
-      color: disabled ? 'var(--color-border)' : 'var(--color-text-secondary)', fontSize: 20, lineHeight: 1,
-      cursor: disabled ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 300,
-    }}>{children}</button>
   )
 }

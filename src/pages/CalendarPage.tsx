@@ -13,15 +13,15 @@ import HabitsPage from './HabitsPage'
 import CoachPage from './CoachPage'
 import { useAppStore } from '../store/useAppStore'
 import { useActivities } from '../hooks/useActivities'
-import { useCalendarRange } from '../hooks/useCalendarRange'
+import { usePeriod } from '../hooks/usePeriod'
 import { useIsMobile } from '../hooks/useIsMobile'
-import MobilePeriodNav from '../components/ui/MobilePeriodNav'
 import type { KeyDate } from '../store/types'
 
 // Separate component so hooks run inside the calendar data context
 function GridContainer() {
-  const activitiesByDate = useActivities()
-  const { anchor } = useCalendarRange()
+  const period = usePeriod('grid')
+  const activitiesByDate = useActivities(period)
+  const { anchor } = period
   return <GridView anchor={anchor} activitiesByDate={activitiesByDate} />
 }
 
@@ -111,7 +111,6 @@ export default function CalendarPage() {
 
               {isTraining && appMode === 'grid' && (
                 <div style={{ flex: 1, overflow: 'auto' }}>
-                  {isMobile && <div style={{ padding: '8px 12px 0' }}><MobilePeriodNav /></div>}
                   <GridContainer />
                 </div>
               )}

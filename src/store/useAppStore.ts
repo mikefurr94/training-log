@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { format, parseISO, startOfWeek } from 'date-fns'
-import { navigateAnchor } from '../utils/dateUtils'
 import { syncActivityToCalendar } from '../api/googleCalendar'
 import type {
   AppStore,
@@ -18,6 +17,7 @@ import type {
   ActiveApp,
   ThemeMode,
   CoachView,
+  ReviewScope,
   CoachPlan,
   FeatureFlags,
 } from './types'
@@ -105,18 +105,12 @@ export const useAppStore = create<AppStore>()(
         set({ anchorDate: format(date, 'yyyy-MM-dd') })
       },
 
-      navigate: (direction) => {
-        const { currentView, anchorDate, appMode } = get()
-        const anchor = parseISO(anchorDate)
-        // Grid view navigates by quarter so each step fetches a clean quarter of data
-        const navView = appMode === 'grid' ? 'quarter' : currentView
-        const newAnchor = navigateAnchor(navView, anchor, direction)
-        set({ anchorDate: format(newAnchor, 'yyyy-MM-dd') })
-      },
-
       goToToday: () => {
         set({ anchorDate: format(new Date(), 'yyyy-MM-dd') })
       },
+
+      reviewScope: 'week' as ReviewScope,
+      setReviewScope: (scope: ReviewScope) => set({ reviewScope: scope }),
 
       // ── Activity filters ──────────────────────────────────────────────
       enabledTypes: DEFAULT_ENABLED_TYPES,

@@ -294,8 +294,9 @@ export interface AppActions {
   // Navigation
   setView: (view: CalendarView) => void
   setAnchorDate: (date: Date) => void
-  navigate: (direction: 'prev' | 'next') => void
   goToToday: () => void
+  reviewScope: ReviewScope
+  setReviewScope: (scope: ReviewScope) => void
 
   // Filters
   toggleActivityType: (type: ActivityType) => void

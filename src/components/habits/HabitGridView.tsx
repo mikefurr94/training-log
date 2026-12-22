@@ -1,26 +1,20 @@
-import { useMemo } from 'react'
-import { addDays, eachWeekOfInterval, endOfYear, format, getMonth, startOfWeek, startOfYear, subWeeks } from 'date-fns'
+import { addDays, eachWeekOfInterval, format, getMonth } from 'date-fns'
 import { useHabitStore } from '../../store/useHabitStore'
+import { usePeriod } from '../../hooks/usePeriod'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { currentStreak, habitColor } from '../../utils/habitUtils'
 
 const DAY_LABELS = ['Mon', '', 'Wed', '', 'Fri', '', '']
-const MOBILE_WEEKS = 18
 
 export default function HabitGridView() {
   const habits = useHabitStore((s) => s.habits)
   const counts = useHabitStore((s) => s.habitCounts)
   const openHabit = useHabitStore((s) => s.setSelectedHabitId)
   const isMobile = useIsMobile()
-  const today = useMemo(() => new Date(), [])
-
-  // Desktop: this calendar year. Mobile: recent weeks, so squares stay readable.
-  const weeks = useMemo(() => {
-    const thisWeek = startOfWeek(today, { weekStartsOn: 1 })
-    return isMobile
-      ? Array.from({ length: MOBILE_WEEKS }, (_, i) => subWeeks(thisWeek, MOBILE_WEEKS - 1 - i))
-      : eachWeekOfInterval({ start: startOfYear(today), end: endOfYear(today) }, { weekStartsOn: 1 })
-  }, [today, isMobile])
+  // A year on desktop, a quarter on mobile so the squares stay readable
+  const { start, end } = usePeriod('habits')
+  const today = new Date()
+  const weeks = eachWeekOfInterval({ start, end }, { weekStartsOn: 1 })
 
   const active = habits.filter((h) => !h.archived).sort((a, b) => a.order - b.order)
 
@@ -39,7 +33,7 @@ export default function HabitGridView() {
         const weekly = habit.frequency === 'weekly'
         const target = habit.dailyTarget ?? 1
         const isDone = (d: Date) => (counts[format(d, 'yyyy-MM-dd')]?.[habit.id] ?? 0) >= target
-        const inRange = (d: Date) => isMobile || weekly || d.getFullYear() === today.getFullYear()
+        const inRange = (d: Date) => weekly || (d >= start && d <= end)
         const rows = weekly ? 1 : 7
         const total = weeks.reduce((n, week) =>
           n + Array.from({ length: rows }, (_, i) => addDays(week, i))

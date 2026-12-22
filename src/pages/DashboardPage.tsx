@@ -8,6 +8,7 @@ import {
   LineChart, Line, Legend, ReferenceLine
 } from 'recharts'
 import { useAppStore } from '../store/useAppStore'
+import { usePeriod } from '../hooks/usePeriod'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { mapStravaType, getActivityColor, ACTIVITY_COLORS } from '../utils/activityColors'
@@ -31,13 +32,13 @@ interface WeekStats {
 
 function buildWeekStats(
   activitiesByDate: Record<string, StravaActivity[]>,
-  weeksBack: number
+  weeksBack: number,
+  asOf: Date
 ): WeekStats[] {
-  const today = new Date()
   const stats: WeekStats[] = []
 
   for (let w = weeksBack - 1; w >= 0; w--) {
-    const anchor = subWeeks(today, w)
+    const anchor = subWeeks(asOf, w)
     const weekStart = startOfWeek(anchor, { weekStartsOn: 1 })
     const weekEnd = endOfWeek(anchor, { weekStartsOn: 1 })
     const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
@@ -71,14 +72,19 @@ function buildWeekStats(
 }
 
 export default function DashboardPage() {
+  // Everything below is "as of" the selected week: today for the current one, else that week's Sunday
+  const { isCurrent, end } = usePeriod('dashboard')
+  const asOf = isCurrent ? new Date() : end
+  const asOfKey = asOf.toDateString()
+
   // Fetch the full date range the dashboard needs (YTD + 16 weeks)
-  const activitiesByDate = useDashboardData()
+  const activitiesByDate = useDashboardData(asOf)
   const distanceUnit = useAppStore((s) => s.distanceUnit)
   const isMobile = useIsMobile()
 
   const weekStats = useMemo(
-    () => buildWeekStats(activitiesByDate, WEEKS_TO_SHOW),
-    [activitiesByDate]
+    () => buildWeekStats(activitiesByDate, WEEKS_TO_SHOW, asOf),
+    [activitiesByDate, asOfKey]
   )
 
   // Current week + last week for comparison cards
@@ -86,11 +92,10 @@ export default function DashboardPage() {
   const lastWeek = weekStats[weekStats.length - 2]
 
   // Year-to-date totals
-  const today = new Date()
-  const yearStart = startOfYear(today)
+  const yearStart = startOfYear(asOf)
   const ytdActivities = Object.values(activitiesByDate).flat().filter((a) => {
     const d = parseISO(a.start_date_local)
-    return isWithinInterval(d, { start: yearStart, end: today })
+    return isWithinInterval(d, { start: yearStart, end: asOf })
   })
 
   const ytdRuns = ytdActivities.filter((a) => mapStravaType(a.sport_type || a.type) === 'Run')
@@ -120,36 +125,36 @@ export default function DashboardPage() {
 
       {/* ── Section: This week summary cards ── */}
       <section>
-        <SectionHeader title="This Week" subtitle={thisWeek ? `Week of ${thisWeek.label}` : ''} isMobile={isMobile} />
+        <SectionHeader title={isCurrent ? 'This Week' : `Week of ${thisWeek.label}`} subtitle={isCurrent ? `Week of ${thisWeek.label}` : ''} isMobile={isMobile} />
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 8 : 12 }}>
           <StatCard
             emoji="🏃" label="Miles Run"
             value={distanceUnit === 'mi' ? thisWeek?.miles.toFixed(1) ?? '0' : (thisWeek?.miles * 1.60934).toFixed(1) ?? '0'}
             unit={distanceUnit}
             delta={thisWeek && lastWeek ? thisWeek.miles - lastWeek.miles : undefined}
-            deltaLabel="vs last week" color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile}
+            deltaLabel={isCurrent ? 'vs last week' : 'vs week before'} color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile}
           />
           <StatCard
             emoji="🏃" label="Runs" value={String(thisWeek?.runs ?? 0)} unit="sessions"
             delta={thisWeek && lastWeek ? thisWeek.runs - lastWeek.runs : undefined}
-            deltaLabel="vs last week" color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile}
+            deltaLabel={isCurrent ? 'vs last week' : 'vs week before'} color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile}
           />
           <StatCard
             emoji="🏋️" label="Weights" value={String(thisWeek?.weights ?? 0)} unit="sessions"
             delta={thisWeek && lastWeek ? thisWeek.weights - lastWeek.weights : undefined}
-            deltaLabel="vs last week" color={ACTIVITY_COLORS.WeightTraining.hex} isMobile={isMobile}
+            deltaLabel={isCurrent ? 'vs last week' : 'vs week before'} color={ACTIVITY_COLORS.WeightTraining.hex} isMobile={isMobile}
           />
           <StatCard
             emoji="🎾" label="Tennis" value={String(thisWeek?.tennis ?? 0)} unit="sessions"
             delta={thisWeek && lastWeek ? thisWeek.tennis - lastWeek.tennis : undefined}
-            deltaLabel="vs last week" color={ACTIVITY_COLORS.Tennis.hex} isMobile={isMobile}
+            deltaLabel={isCurrent ? 'vs last week' : 'vs week before'} color={ACTIVITY_COLORS.Tennis.hex} isMobile={isMobile}
           />
         </div>
       </section>
 
       {/* ── Section: Year-to-date totals ── */}
       <section>
-        <SectionHeader title={`${format(today, 'yyyy')} Year to Date`} isMobile={isMobile} />
+        <SectionHeader title={isCurrent ? `${format(asOf, 'yyyy')} Year to Date` : `${format(asOf, 'yyyy')} through ${format(asOf, 'MMM d')}`} isMobile={isMobile} />
         <div style={{
           display: 'grid',
           gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
@@ -213,7 +218,7 @@ export default function DashboardPage() {
           WebkitOverflowScrolling: 'touch',
         }}>
           {isMobile ? (
-            <MobileWeekLog weekStats={weekStats} distanceUnit={distanceUnit} />
+            <MobileWeekLog isCurrent={isCurrent} weekStats={weekStats} distanceUnit={distanceUnit} />
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
               <thead>
@@ -236,7 +241,7 @@ export default function DashboardPage() {
                       background: isThisWeek ? 'var(--color-accent-light)' : i % 2 === 0 ? 'var(--color-surface)' : 'var(--color-bg)',
                     }}>
                       <td style={{ padding: '9px 14px', fontWeight: isThisWeek ? 600 : 400, color: isThisWeek ? 'var(--color-accent)' : 'var(--color-text-primary)' }}>
-                        {w.label}{isThisWeek && <span style={{ fontSize: 10, marginLeft: 6, background: 'var(--color-accent)', color: '#fff', padding: '1px 6px', borderRadius: 99, fontWeight: 600 }}>Now</span>}
+                        {w.label}{isThisWeek && isCurrent && <span style={{ fontSize: 10, marginLeft: 6, background: 'var(--color-accent)', color: '#fff', padding: '1px 6px', borderRadius: 99, fontWeight: 600 }}>Now</span>}
                       </td>
                       <ColorCell value={w.miles.toFixed(1)} max={Math.max(...weekStats.map(x => x.miles))} color={ACTIVITY_COLORS.Run.hex} suffix={distanceUnit} />
                       <ColorCell value={String(w.runs)} max={Math.max(...weekStats.map(x => x.runs))} color={ACTIVITY_COLORS.Run.hex} />
@@ -259,7 +264,7 @@ export default function DashboardPage() {
 
 // ── Mobile week log (card-based instead of table) ────────────────────────────
 
-function MobileWeekLog({ weekStats, distanceUnit }: { weekStats: WeekStats[]; distanceUnit: string }) {
+function MobileWeekLog({ isCurrent, weekStats, distanceUnit }: { isCurrent: boolean; weekStats: WeekStats[]; distanceUnit: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {[...weekStats].reverse().map((w, i) => {
@@ -278,7 +283,7 @@ function MobileWeekLog({ weekStats, distanceUnit }: { weekStats: WeekStats[]; di
                 color: isThisWeek ? 'var(--color-accent)' : 'var(--color-text-primary)',
               }}>
                 {w.label}
-                {isThisWeek && <span style={{ fontSize: 9, marginLeft: 6, background: 'var(--color-accent)', color: '#fff', padding: '1px 5px', borderRadius: 99, fontWeight: 600 }}>Now</span>}
+                {isThisWeek && isCurrent && <span style={{ fontSize: 9, marginLeft: 6, background: 'var(--color-accent)', color: '#fff', padding: '1px 5px', borderRadius: 99, fontWeight: 600 }}>Now</span>}
               </span>
               <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>
                 {w.totalTime > 0 ? formatDuration(w.totalTime) : '—'}

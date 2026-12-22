@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { useCalendarRange } from './useCalendarRange'
+import type { DateRange } from '../utils/dateUtils'
 import { fetchAllActivitiesInRange } from '../api/strava'
 
-export function useActivities() {
+/** Loads activities for `range`, or for the calendar's current view if omitted. */
+export function useActivities(range?: DateRange) {
   const store = useAppStore()
-  const { start, end } = useCalendarRange()
-  const fetchingRef = useRef(false)
+  const calendarRange = useCalendarRange()
+  const { start, end } = range ?? calendarRange
+  const fetchingRef = useRef<string | null>(null) // the range being fetched
 
   useEffect(() => {
     if (!store.stravaConnected) return
     if (store.isRangeFetched(start, end)) return
-    if (fetchingRef.current) return
+    const key = `${start.getTime()}-${end.getTime()}`
+    if (fetchingRef.current === key) return
 
     const today = new Date()
     today.setHours(23, 59, 59, 999)
@@ -26,7 +30,7 @@ export function useActivities() {
     // Clip the fetch end to today — Strava 400s on purely future timestamps.
     const fetchEnd = end > today ? today : end
 
-    fetchingRef.current = true
+    fetchingRef.current = key
     store.setLoading(true)
     store.setError(null)
 
@@ -39,8 +43,10 @@ export function useActivities() {
         store.setError(err.message)
       })
       .finally(() => {
+        // A newer range may have started loading since
+        if (fetchingRef.current !== key) return
         store.setLoading(false)
-        fetchingRef.current = false
+        fetchingRef.current = null
       })
   }, [start.getTime(), end.getTime(), store.stravaConnected])
 

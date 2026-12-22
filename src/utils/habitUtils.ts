@@ -70,13 +70,13 @@ export interface HabitWeekStat {
 export function buildHabitWeekStats(
   habits: HabitDefinition[],
   counts: HabitCounts,
-  weeksBack: number
+  weeksBack: number,
+  asOf: Date
 ): HabitWeekStat[] {
-  const today = new Date()
   const stats: HabitWeekStat[] = []
 
   for (let w = weeksBack - 1; w >= 0; w--) {
-    const anchor = subWeeks(today, w)
+    const anchor = subWeeks(asOf, w)
     const ws = startOfWeek(anchor, { weekStartsOn: 1 })
     const rates: Record<string, number> = {}
 

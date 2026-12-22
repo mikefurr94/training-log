@@ -306,6 +306,10 @@ button {
   opacity: 1;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* Loading skeleton animation */
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 1; }

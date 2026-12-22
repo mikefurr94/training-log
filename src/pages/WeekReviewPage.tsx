@@ -1,35 +1,37 @@
 import React, { useState, useMemo } from 'react'
-import { startOfWeek, addWeeks, subWeeks, addMonths, subMonths, addQuarters, subQuarters, format } from 'date-fns'
+import { startOfWeek, endOfWeek, format } from 'date-fns'
 import { useAppStore } from '../store/useAppStore'
+import { useActivities } from '../hooks/useActivities'
+import { usePeriod } from '../hooks/usePeriod'
+import { getPeriodLabel } from '../utils/dateUtils'
 import { useWeekPlan } from '../hooks/useWeekPlan'
 import { useIsMobile } from '../hooks/useIsMobile'
 import WeekReviewCell from '../components/planning/WeekReviewCell'
 import MonthReviewGrid from '../components/planning/MonthReviewGrid'
 import QuarterReviewGrid from '../components/planning/QuarterReviewGrid'
 import { STATUS_ICONS, STATUS_COLORS, matchActualToPlanned, getPlannedActivityLabel, getPlannedActivityEmoji, secondsToPaceString, speedToSecondsPerMile } from '../utils/planningUtils'
-import type { PlanStatus, PlannedActivity, StravaActivity, PlanMatchResult, ReviewScope } from '../store/types'
+import type { PlanStatus, PlannedActivity, StravaActivity, PlanMatchResult } from '../store/types'
 
 const STATUSES: PlanStatus[] = ['completed', 'partial', 'missed']
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-const SCOPE_OPTIONS: { scope: ReviewScope; label: string }[] = [
-  { scope: 'week', label: 'Week' },
-  { scope: 'month', label: 'Month' },
-  { scope: 'quarter', label: 'Quarter' },
-]
-
 export default function WeekReviewPage() {
-  const [anchor, setAnchor] = useState(() => new Date())
+  const { view: scope, anchor, start, end } = usePeriod('review')
+  const setAnchor = useAppStore((s) => s.setAnchorDate)
+  const setScope = useAppStore((s) => s.setReviewScope)
   const [showExport, setShowExport] = useState(false)
-  const [scope, setScope] = useState<ReviewScope>('week')
   const isMobile = useIsMobile()
 
   const weekStart = startOfWeek(anchor, { weekStartsOn: 1 })
-  const activitiesByDate = useAppStore((s) => s.activitiesByDate)
+  // Month and quarter grids show whole weeks, so load to the week edges
+  const activitiesByDate = useActivities({
+    start: startOfWeek(start, { weekStartsOn: 1 }),
+    end: endOfWeek(end, { weekStartsOn: 1 }),
+  })
   const selectActivity = useAppStore((s) => s.selectActivity)
   const weekPlan = useWeekPlan(weekStart)
 
-  const weekLabel = `${format(weekStart, 'MMM d')} – ${format(addWeeks(weekStart, 1), 'MMM d, yyyy')}`
+  const weekLabel = getPeriodLabel('week', anchor)
 
   const days = useMemo(() =>
     weekPlan.map((day) => ({
@@ -40,9 +42,6 @@ export default function WeekReviewPage() {
     })),
     [weekPlan, activitiesByDate]
   )
-
-  const isCurrentWeek =
-    format(weekStart, 'yyyy-MM-dd') === format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd')
 
   const { completed, partial, missed } = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0)
@@ -60,21 +59,6 @@ export default function WeekReviewPage() {
 
   const total = completed + partial + missed
 
-  function navigateScope(direction: 'prev' | 'next') {
-    setAnchor((a) => {
-      if (scope === 'week') return direction === 'prev' ? subWeeks(a, 1) : addWeeks(a, 1)
-      if (scope === 'month') return direction === 'prev' ? subMonths(a, 1) : addMonths(a, 1)
-      return direction === 'prev' ? subQuarters(a, 1) : addQuarters(a, 1)
-    })
-  }
-
-  function getScopeLabel(): string {
-    if (scope === 'week') return weekLabel
-    if (scope === 'month') return format(anchor, 'MMMM yyyy')
-    const q = Math.floor(anchor.getMonth() / 3) + 1
-    return `Q${q} ${format(anchor, 'yyyy')}`
-  }
-
   function handleSelectWeekFromGrid(ws: Date) {
     setAnchor(ws)
     setScope('week')
@@ -86,85 +70,9 @@ export default function WeekReviewPage() {
       padding: isMobile ? '12px 12px 24px' : '24px 24px 40px',
       display: 'flex', flexDirection: 'column', gap: isMobile ? 12 : 20,
     }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 6 : 12, flexWrap: 'wrap' }}>
-        {!isMobile && (
-          <h2 style={{ margin: 0, fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)' }}>
-            Review
-          </h2>
-        )}
-
-        {/* Scope tabs — week-only on mobile */}
-        {!isMobile && (
-          <div style={{
-            display: 'flex', background: 'var(--color-bg)', border: '1px solid var(--color-border)',
-            borderRadius: 'var(--radius-sm)', padding: 2, gap: 1,
-          }}>
-            {SCOPE_OPTIONS.map(({ scope: s, label }) => (
-              <button key={s} onClick={() => setScope(s)} style={{
-                padding: '4px 12px', borderRadius: 'var(--radius-sm)',
-                fontSize: 'var(--font-size-sm)', fontWeight: scope === s ? 600 : 500,
-                color: scope === s ? 'var(--color-text-inverse)' : 'var(--color-text-secondary)',
-                background: scope === s ? 'var(--color-accent)' : 'transparent',
-                border: 'none', cursor: 'pointer',
-              }}>{label}</button>
-            ))}
-          </div>
-        )}
-
-        {isMobile ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-            <div style={{
-              display: 'flex', alignItems: 'center',
-              border: '1px solid var(--color-border)', borderRadius: 10, overflow: 'hidden',
-            }}>
-              <button onClick={() => navigateScope('prev')} aria-label={`Previous ${scope}`} style={{
-                width: 44, height: 40, flexShrink: 0, background: 'transparent', border: 'none',
-                borderRight: '1px solid var(--color-border)',
-                color: 'var(--color-text-secondary)', fontSize: 22, lineHeight: 1,
-                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 300,
-              }}>‹</button>
-              <span style={{
-                flex: 1, textAlign: 'center', fontSize: 15, fontWeight: 700,
-                color: 'var(--color-text-primary)', letterSpacing: '-0.3px',
-              }}>
-                {getScopeLabel()}
-              </span>
-              <button onClick={() => navigateScope('next')} aria-label={`Next ${scope}`} style={{
-                width: 44, height: 40, flexShrink: 0, background: 'transparent', border: 'none',
-                borderLeft: '1px solid var(--color-border)',
-                color: 'var(--color-text-secondary)', fontSize: 22, lineHeight: 1,
-                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 300,
-              }}>›</button>
-            </div>
-            {!isCurrentWeek && (
-              <button onClick={() => setAnchor(new Date())} style={{
-                padding: '5px 12px', borderRadius: 7, fontSize: 'var(--font-size-sm)',
-                fontWeight: 600, color: 'var(--color-text-secondary)', background: 'transparent',
-                border: '1px solid var(--color-border)', cursor: 'pointer', alignSelf: 'flex-start',
-              }}>Today</button>
-            )}
-          </div>
-        ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
-            <NavBtn onClick={() => navigateScope('prev')} label={`Previous ${scope}`}>‹</NavBtn>
-            {!isCurrentWeek && (
-              <button onClick={() => setAnchor(new Date())} style={ghostBtnStyle}>Today</button>
-            )}
-            <span style={{
-              fontSize: 'var(--font-size-sm)', fontWeight: 600,
-              color: 'var(--color-text-primary)',
-              minWidth: 160, textAlign: 'center',
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>{getScopeLabel()}</span>
-            <NavBtn onClick={() => navigateScope('next')} label={`Next ${scope}`}>›</NavBtn>
-          </div>
-        )}
-
-        {!isMobile && <div style={{ flex: 1 }} />}
-
-        {/* Legend — only in week view, hide on mobile (shown in summary bar) */}
-        {scope === 'week' && !isMobile && (
+      {scope === 'week' && !isMobile && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {/* Legend; on mobile the summary bar covers it */}
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {STATUSES.map((s) => {
               const colors = STATUS_COLORS[s]
@@ -176,17 +84,15 @@ export default function WeekReviewPage() {
               )
             })}
           </div>
-        )}
-
-        {scope === 'week' && !isMobile && (
+          <div style={{ flex: 1 }} />
           <button onClick={() => setShowExport((v) => !v)} style={{
             ...ghostBtnStyle,
             background: showExport ? 'var(--color-accent-light)' : 'transparent',
             color: showExport ? 'var(--color-accent)' : 'var(--color-text-secondary)',
             borderColor: showExport ? 'var(--color-accent)' : 'var(--color-border)',
           }}>Summary</button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Export modal */}
       {showExport && scope === 'week' && (
@@ -446,15 +352,4 @@ const ghostBtnStyle: React.CSSProperties = {
   fontSize: 'var(--font-size-sm)', fontWeight: 500,
   color: 'var(--color-text-secondary)', background: 'transparent',
   border: '1px solid var(--color-border)', cursor: 'pointer',
-}
-
-function NavBtn({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} aria-label={label} style={{
-      width: 28, height: 28, borderRadius: 'var(--radius-sm)',
-      background: 'transparent', border: '1px solid var(--color-border)',
-      color: 'var(--color-text-secondary)', fontSize: 20, lineHeight: 1,
-      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 300,
-    }}>{children}</button>
-  )
 }

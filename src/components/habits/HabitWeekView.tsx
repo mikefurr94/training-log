@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
-import { addDays, addWeeks, format, isToday, parseISO, startOfWeek } from 'date-fns'
+import { useMemo, useState } from 'react'
+import { addDays, format, isToday, parseISO, startOfWeek } from 'date-fns'
+import { useAppStore } from '../../store/useAppStore'
 import { useHabitStore } from '../../store/useHabitStore'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { currentStreak, habitColor } from '../../utils/habitUtils'
 import type { HabitDefinition } from '../../store/habitTypes'
-import { HabitWeekNav } from './HabitControls'
 import HabitCheckbox from './HabitCheckbox'
 import AddHabitModal from './AddHabitModal'
 
@@ -25,8 +25,7 @@ export default function HabitWeekView() {
   const toggle = useHabitStore((s) => s.toggleHabitCompletion)
   const openHabit = useHabitStore((s) => s.setSelectedHabitId)
   const addHabit = useHabitStore((s) => s.addHabit)
-  const anchorDate = useHabitStore((s) => s.habitAnchor)
-  const setAnchor = useHabitStore((s) => s.setHabitAnchor)
+  const anchorDate = useAppStore((s) => s.anchorDate)
   const isMobile = useIsMobile()
   const [showArchived, setShowArchived] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
@@ -44,19 +43,6 @@ export default function HabitWeekView() {
 
   const isDone = (h: HabitDefinition, key: string) => (counts[key]?.[h.id] ?? 0) >= (h.dailyTarget ?? 1)
   const weekCount = (h: HabitDefinition) => days.filter((d) => isDone(h, toKey(d))).length
-
-  // ← / → move between weeks
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      if ((e.target as HTMLElement).closest?.('input, textarea')) return
-      if (useHabitStore.getState().selectedHabitId) return
-      setAnchor(addWeeks(parseISO(anchorDate), e.key === 'ArrowRight' ? 1 : -1))
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [anchorDate, setAnchor])
 
   const handleAdd = (name: string, emoji: string, frequency: 'daily' | 'weekly') => {
     const order = habits.reduce((max, h) => Math.max(max, h.order), -1) + 1
@@ -84,8 +70,6 @@ export default function HabitWeekView() {
 
   return (
     <>
-      {isMobile && <HabitWeekNav spread />}
-
       {daily.length + weekly.length === 0 ? (
         <div style={{
           padding: '48px 24px', textAlign: 'center',

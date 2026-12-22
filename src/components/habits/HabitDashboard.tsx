@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { format, subWeeks, startOfWeek, addDays } from 'date-fns'
 import { useHabitStore } from '../../store/useHabitStore'
+import { usePeriod } from '../../hooks/usePeriod'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { buildHabitWeekStats } from '../../utils/habitUtils'
 
@@ -15,6 +16,8 @@ export default function HabitDashboard() {
   const habits = useHabitStore((s) => s.habits)
   const habitCounts = useHabitStore((s) => s.habitCounts)
   const isMobile = useIsMobile()
+  const { start: weekStart } = usePeriod('habits') // charts end with the selected week
+  const weekKey = weekStart.getTime()
 
   const sortedHabits = useMemo(
     () => [...habits].filter((h) => !h.archived).sort((a, b) => a.order - b.order),
@@ -22,8 +25,8 @@ export default function HabitDashboard() {
   )
 
   const weekStats = useMemo(
-    () => buildHabitWeekStats(sortedHabits, habitCounts, WEEKS_TO_SHOW),
-    [sortedHabits, habitCounts]
+    () => buildHabitWeekStats(sortedHabits, habitCounts, WEEKS_TO_SHOW, weekStart),
+    [sortedHabits, habitCounts, weekKey]
   )
 
   const lineData = useMemo(() =>
@@ -66,7 +69,7 @@ export default function HabitDashboard() {
       {/* Weekly Review */}
       <section>
         <SectionHeader title="Weekly Review" subtitle="8-wk" isMobile={isMobile} />
-        <WeeklyReview habits={sortedHabits} habitCounts={habitCounts} isMobile={isMobile} />
+        <WeeklyReview weekStart={weekStart} habits={sortedHabits} habitCounts={habitCounts} isMobile={isMobile} />
       </section>
     </div>
   )
@@ -115,17 +118,17 @@ function CustomTooltip({ active, payload, label, habits }: any) {
 
 // ── Weekly Review ─────────────────────────────────────────────────────────────
 
-function WeeklyReview({ habits, habitCounts, isMobile }: {
+function WeeklyReview({ weekStart, habits, habitCounts, isMobile }: {
+  weekStart: Date
   habits: { id: string; name: string; emoji: string; order: number; frequency?: string; weeklyGoal?: number; dailyTarget?: number }[]
   habitCounts: Record<string, Record<string, number>>
   isMobile: boolean
 }) {
   const weeks = useMemo(() => {
-    const today = new Date()
     const rows: { label: string; counts: Record<string, number> }[] = []
 
     for (let w = 0; w < 8; w++) {
-      const ws = startOfWeek(subWeeks(today, w), { weekStartsOn: 1 })
+      const ws = startOfWeek(subWeeks(weekStart, w), { weekStartsOn: 1 })
       const counts: Record<string, number> = {}
       for (const h of habits) {
         const target = h.dailyTarget ?? 1
@@ -145,7 +148,7 @@ function WeeklyReview({ habits, habitCounts, isMobile }: {
     }
 
     return rows
-  }, [habits, habitCounts])
+  }, [habits, habitCounts, weekStart.getTime()])
 
   return (
     <div style={{
