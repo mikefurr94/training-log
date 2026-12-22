@@ -1,4 +1,5 @@
 import { useAppStore } from '../../store/useAppStore'
+import { useMikeStyle } from '../../hooks/useMikeStyle'
 import { ACTIVITY_COLORS } from '../../utils/activityColors'
 import type { ActivityType } from '../../utils/activityColors'
 
@@ -13,6 +14,8 @@ export default function ActivityFilters() {
   const enabledTypes = useAppStore((s) => s.enabledTypes)
   const toggleActivityType = useAppStore((s) => s.toggleActivityType)
 
+  const mike = useMikeStyle()
+
   return (
     <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'nowrap' }}>
       {TYPES.map(({ type, label, emoji }) => {
@@ -21,6 +24,8 @@ export default function ActivityFilters() {
         return (
           <button
             key={type}
+            className="ms-filter"
+            aria-pressed={active}
             onClick={() => toggleActivityType(type)}
             title={`Toggle ${label}`}
             style={{
@@ -41,7 +46,9 @@ export default function ActivityFilters() {
               flexShrink: 0,
             }}
           >
-            <span style={{ fontSize: 12 }}>{emoji}</span>
+            {mike
+              ? <span className="ms-dot" style={{ '--c': colors.hex } as React.CSSProperties} />
+              : <span style={{ fontSize: 12 }}>{emoji}</span>}
             {label}
           </button>
         )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAppStore } from '../../store/useAppStore'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { useMikeStyle } from '../../hooks/useMikeStyle'
 import ViewToggle from '../ui/ViewToggle'
 import ActivityFilters from '../ui/ActivityFilters'
 import PeriodNav from '../ui/PeriodNav'
@@ -119,7 +120,7 @@ function DesktopHeader() {
   const showFilters = isTraining && (appMode === 'calendar' || appMode === 'grid' || appMode === 'dashboard' || appMode === 'review')
 
   return (
-    <header style={{
+    <header className="ms-header" style={{
       height: 60,
       display: 'flex',
       alignItems: 'center',
@@ -148,8 +149,10 @@ function DesktopHeader() {
       {/* Plan overlay toggle — available in calendar and grid modes */}
       {isTraining && (appMode === 'calendar' || appMode === 'grid') && (
         <>
-          <div style={{ width: 1, height: 28, background: 'var(--color-border)' }} />
+          <div className="ms-divider" style={{ width: 1, height: 28, background: 'var(--color-border)' }} />
           <button
+            className="ms-btn-sm ms-choice"
+            data-on={showPlan}
             onClick={toggleShowPlan}
             title={showPlan ? 'Hide training plan overlay' : 'Show training plan overlay'}
             style={{
@@ -173,7 +176,7 @@ function DesktopHeader() {
       {isCalendarMode && (
         <>
           <ViewToggle />
-          <div style={{ width: 1, height: 28, background: 'var(--color-border)' }} />
+          <div className="ms-divider" style={{ width: 1, height: 28, background: 'var(--color-border)' }} />
         </>
       )}
 
@@ -182,7 +185,7 @@ function DesktopHeader() {
       )}
 
       {isTraining && appMode !== 'habits' && (
-        <button onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
+        <button className="ms-btn-sm ms-btn-ghost" onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
           padding: '4px 10px', borderRadius: 'var(--radius-sm)', fontSize: 'var(--font-size-sm)',
           fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-secondary)',
           background: 'transparent', border: '1px solid var(--color-border)', cursor: 'pointer', minWidth: 42,
@@ -207,6 +210,8 @@ function MobileHeader() {
   const isCalendarMode = isTraining && appMode === 'calendar'
   const showFilters = isTraining && (appMode === 'calendar' || appMode === 'grid' || appMode === 'dashboard' || appMode === 'review')
   const [showMore, setShowMore] = useState(false)
+  const mike = useMikeStyle()
+  const setFeatureFlag = useAppStore((s) => s.setFeatureFlag)
 
   const appLabel = activeApp === 'training' ? 'Training' : 'Coach'
   const appEmoji = activeApp === 'training' ? '🏃' : '💬'
@@ -266,6 +271,8 @@ function MobileHeader() {
             {/* Plan overlay toggle */}
             {isTraining && (appMode === 'calendar' || appMode === 'grid') && (
               <button
+                className="ms-btn-sm ms-choice"
+                data-on={showPlan}
                 onClick={toggleShowPlan}
                 style={{
                   padding: '5px 12px',
@@ -284,7 +291,7 @@ function MobileHeader() {
               </button>
             )}
             {isTraining && appMode !== 'habits' && (
-              <button onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
+              <button className="ms-btn-sm ms-btn-ghost" onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
                 padding: '4px 10px', borderRadius: 'var(--radius-sm)',
                 fontSize: 'var(--font-size-sm)', fontWeight: 500,
                 color: 'var(--color-text-secondary)', background: 'transparent',
@@ -292,6 +299,7 @@ function MobileHeader() {
               }}>{distanceUnit}</button>
             )}
             <button
+              className="ms-btn-sm ms-btn-ghost"
               onClick={toggleTheme}
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
@@ -306,6 +314,12 @@ function MobileHeader() {
               <IconThemeMobile isDark={theme === 'dark'} />
               <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
             </button>
+            <button className="ms-btn-sm ms-btn-ghost" onClick={() => setFeatureFlag('mikeStyle', !mike)} style={{
+              padding: '4px 10px', borderRadius: 'var(--radius-sm)',
+              fontSize: 'var(--font-size-sm)', fontWeight: 500,
+              color: 'var(--color-text-secondary)', background: 'transparent',
+              border: '1px solid var(--color-border)', cursor: 'pointer',
+            }}>{mike ? 'Classic look' : 'Mike style'}</button>
           </div>
         </div>
       )}

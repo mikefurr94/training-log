@@ -40,7 +40,7 @@ export default function SplitsTable({ splits }: Props) {
       </div>
 
       <div style={{ overflow: 'hidden', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
-        <table style={{
+        <table className="ms-table" style={{
           width: '100%',
           borderCollapse: 'collapse',
           fontSize: 'var(--font-size-sm)',
@@ -74,6 +74,7 @@ export default function SplitsTable({ splits }: Props) {
               return (
                 <tr
                   key={i}
+                  data-current={isFastest}
                   style={{
                     background: isFastest
                       ? 'var(--color-accent-light)'

@@ -4,6 +4,7 @@ import ActivityBadge from './ActivityBadge'
 import PlannedBadge from './PlannedBadge'
 import WeatherInfo from './WeatherInfo'
 import { mapStravaType, getActivityColor } from '../../utils/activityColors'
+import { useMikeStyle } from '../../hooks/useMikeStyle'
 import { useAppStore } from '../../store/useAppStore'
 import type { StravaActivity, PlannedActivity, KeyDate } from '../../store/types'
 import type { ActivityType } from '../../utils/activityColors'
@@ -39,6 +40,8 @@ export default function DayCell({
   const movePlannedActivity = useAppStore((s) => s.movePlannedActivity)
   const addNewPlannedActivity = useAppStore((s) => s.addNewPlannedActivity)
   const openKeyDateModal = useAppStore((s) => s.openKeyDateModal)
+
+  const raceDayLabel = useMikeStyle() ? 'Race day' : 'Race Day'
 
   const [isDragOver, setIsDragOver] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -141,6 +144,11 @@ export default function DayCell({
 
   return (
     <div
+      className="ms-day"
+      data-today={today}
+      data-outside={outsideMonth}
+      data-race={isRaceDay}
+      data-compact={compact}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -244,6 +252,7 @@ export default function DayCell({
       {/* Race day banner — full card (month view) or compact pill (quarter view) */}
       {plannedRace && !compact && (
         <button
+          className="ms-race"
           onClick={(e) => { e.stopPropagation(); openPlannedPanel(plannedRace, dateKey) }}
           draggable
           onDragStart={(e) => {
@@ -282,7 +291,7 @@ export default function DayCell({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
             }}>
-              {plannedRace.type === 'Race' && plannedRace.name ? plannedRace.name : 'Race Day'}
+              {plannedRace.type === 'Race' && plannedRace.name ? plannedRace.name : raceDayLabel}
             </span>
           </div>
           {/* Distance + goal time chips */}
@@ -321,6 +330,7 @@ export default function DayCell({
       {/* Compact race pill (quarter / 6-month views) */}
       {plannedRace && compact && (
         <button
+          className="ms-race"
           onClick={(e) => { e.stopPropagation(); openPlannedPanel(plannedRace, dateKey) }}
           style={{
             display: 'flex', alignItems: 'center', gap: 2,
@@ -338,7 +348,7 @@ export default function DayCell({
 
       {/* Key date race banner (only shown when no planned Race activity, non-compact only) */}
       {!plannedRace && hasKeyDateRace && !compact && (
-        <div style={{
+        <div className="ms-race" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -352,7 +362,7 @@ export default function DayCell({
           letterSpacing: '0.04em',
           flexShrink: 0,
         }}>
-          🏁 Race Day
+          🏁 {raceDayLabel}
         </div>
       )}
 
@@ -436,7 +446,8 @@ export default function DayCell({
         {isPastDay && !compact && !outsideMonth && filtered.length === 0 && (() => {
           const restColors = getActivityColor('Rest')
           return (
-            <div style={{
+            <div className="ms-badge ms-badge-rest" style={{
+              '--c': restColors.hex,
               display: 'flex',
               alignItems: 'center',
               gap: 4,
@@ -447,7 +458,7 @@ export default function DayCell({
               padding: '3px 7px',
               overflow: 'hidden',
               minWidth: 0,
-            }}>
+            } as React.CSSProperties}>
               <span style={{ fontSize: 11, flexShrink: 0 }}>{restColors.emoji}</span>
               <span style={{
                 fontSize: 'var(--font-size-xs)',

@@ -68,7 +68,7 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
           position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
           background: 'var(--color-surface)', border: '1px solid var(--color-border)',
           borderRadius: 'var(--radius-lg)', padding: 24, width: 360, zIndex: 201,
-          boxShadow: '0 20px 60px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', gap: 16,
+          boxShadow: 'var(--ms-shadow, 0 20px 60px rgba(0,0,0,0.2))', display: 'flex', flexDirection: 'column', gap: 16,
           maxHeight: '90vh', overflow: 'auto',
         }}
       >
@@ -86,6 +86,8 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
             {TYPE_OPTIONS.map(({ type: t, emoji, label }) => (
               <button
                 key={t}
+                className="ms-choice"
+                data-on={type === t}
                 onClick={() => setType(t)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px',
@@ -110,7 +112,7 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
             type="text" value={name}
             onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((p) => ({ ...p, name: '' })) }}
             placeholder="e.g. Brooklyn Half Marathon"
-            style={{ ...inputStyle, borderColor: errors.name ? '#ef4444' : undefined }}
+            style={{ ...inputStyle, borderColor: errors.name ? 'var(--ms-danger, #ef4444)' : undefined }}
           />
           {errors.name && <div style={errorStyle}>{errors.name}</div>}
         </div>
@@ -121,7 +123,7 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
           <input
             type="date" value={date}
             onChange={(e) => { setDate(e.target.value); if (errors.date) setErrors((p) => ({ ...p, date: '' })) }}
-            style={{ ...inputStyle, borderColor: errors.date ? '#ef4444' : undefined }}
+            style={{ ...inputStyle, borderColor: errors.date ? 'var(--ms-danger, #ef4444)' : undefined }}
           />
           {errors.date && <div style={errorStyle}>{errors.date}</div>}
         </div>
@@ -140,6 +142,8 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
                   return (
                     <button
                       key={d}
+                      className="ms-choice"
+                      data-on={isActive}
                       onClick={() => {
                         if (d === 'Other') {
                           setDistance('Other')
@@ -181,7 +185,7 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
                 value={goalTime}
                 onChange={(e) => { setGoalTime(e.target.value); if (errors.goalTime) setErrors((p) => ({ ...p, goalTime: '' })) }}
                 placeholder="e.g. 1:45:00"
-                style={{ ...inputStyle, borderColor: errors.goalTime ? '#ef4444' : undefined }}
+                style={{ ...inputStyle, borderColor: errors.goalTime ? 'var(--ms-danger, #ef4444)' : undefined }}
               />
               {errors.goalTime
                 ? <div style={errorStyle}>{errors.goalTime}</div>
@@ -194,12 +198,12 @@ export default function KeyDateModal({ initial, defaultDate, onSave, onDelete, o
         {/* Actions */}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
           {initial && onDelete && (
-            <button onClick={onDelete} style={{ ...secondaryBtnStyle, color: 'var(--color-status-missed-text)', borderColor: 'var(--color-status-missed-border)', marginRight: 'auto' }}>
+            <button className="ms-btn ms-btn-danger" onClick={onDelete} style={{ ...secondaryBtnStyle, color: 'var(--color-status-missed-text)', borderColor: 'var(--color-status-missed-border)', marginRight: 'auto' }}>
               Delete
             </button>
           )}
-          <button onClick={onClose} style={secondaryBtnStyle}>Cancel</button>
-          <button onClick={handleSave} style={primaryBtnStyle}>
+          <button className="ms-btn ms-btn-ghost" onClick={onClose} style={secondaryBtnStyle}>Cancel</button>
+          <button className="ms-btn ms-btn-primary" onClick={handleSave} style={primaryBtnStyle}>
             {initial ? 'Save' : 'Add event'}
           </button>
         </div>
@@ -220,7 +224,7 @@ const inputStyle: React.CSSProperties = {
   outline: 'none', boxSizing: 'border-box' as const, fontFamily: 'inherit',
 }
 
-const errorStyle: React.CSSProperties = { fontSize: 11, color: '#ef4444', marginTop: 3 }
+const errorStyle: React.CSSProperties = { fontSize: 11, color: 'var(--ms-danger, #ef4444)', marginTop: 3 }
 
 const primaryBtnStyle: React.CSSProperties = {
   padding: '7px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--color-accent)',

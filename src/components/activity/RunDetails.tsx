@@ -124,7 +124,7 @@ export default function RunDetails({ detail, streams, streamsLoading }: Props) {
             Effort Score
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span style={{
+            <span className="ms-value" style={{
               fontSize: 'var(--font-size-lg)',
               fontWeight: 'var(--font-weight-bold)',
               color: effort.color,
@@ -153,9 +153,9 @@ export default function RunDetails({ detail, streams, streamsLoading }: Props) {
             height: '100%',
             width: `${effort.score}%`,
             borderRadius: 3,
-            background: `linear-gradient(90deg, #22c55e, #f59e0b, #f97316, #ef4444)`,
+            background: `var(--ms-effort, linear-gradient(90deg, #22c55e, #f59e0b, #f97316, #ef4444))`,
             backgroundSize: `${10000 / Math.max(effort.score, 1)}% 100%`,
-            transition: 'width 0.4s ease',
+            transition: 'width var(--ms-slow, 0.4s) ease',
           }} />
         </div>
       </div>

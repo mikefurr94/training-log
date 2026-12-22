@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { format, parseISO, startOfWeek } from 'date-fns'
 import { useAppStore } from '../../store/useAppStore'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { useMikeStyle } from '../../hooks/useMikeStyle'
 import { useWeather } from '../../hooks/useWeather'
 import { getActivityColor } from '../../utils/activityColors'
 import { getWeatherIcon, type DailyWeather } from '../../api/weather'
@@ -328,6 +329,8 @@ function PanelContent({
     }
   }
 
+  const mike = useMikeStyle()
+
   function handleDelete() {
     const current = getCurrentPlannedActivities()
     const newList = current.filter((a) => a.id !== activity.id)
@@ -367,7 +370,7 @@ function PanelContent({
             color: 'var(--color-text-primary)', letterSpacing: '-0.3px',
             marginBottom: 3,
           }}>
-            Planned Workout
+            {mike ? 'Planned workout' : 'Planned Workout'}
           </h2>
           <div style={{
             fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)',
@@ -379,6 +382,8 @@ function PanelContent({
 
         {/* Close button */}
         <button
+          className="ms-icon-btn"
+          aria-label="Close"
           onClick={closePanel}
           style={{
             width: 32, height: 32, borderRadius: 'var(--radius-sm)',
@@ -454,6 +459,8 @@ function PanelContent({
             {ACTIVITY_TYPE_OPTIONS.map(({ type: t, emoji, label }) => (
               <button
                 key={t}
+                className="ms-choice"
+                data-on={type === t}
                 onClick={() => handleTypeChange(t)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 5,
@@ -486,7 +493,7 @@ function PanelContent({
                   if (errors.distance) setErrors((prev) => ({ ...prev, distance: '' }))
                 }}
                 placeholder="e.g. 5.0"
-                style={{ ...inputStyle, borderColor: errors.distance ? '#ef4444' : undefined }}
+                style={{ ...inputStyle, borderColor: errors.distance ? 'var(--ms-danger, #ef4444)' : undefined }}
               />
               {errors.distance && <div style={errorStyle}>{errors.distance}</div>}
             </div>
@@ -500,7 +507,7 @@ function PanelContent({
                     if (errors.pace) setErrors((prev) => ({ ...prev, pace: '' }))
                   }}
                   placeholder="e.g. 8:30"
-                  style={{ ...inputStyle, borderColor: errors.pace ? '#ef4444' : undefined }}
+                  style={{ ...inputStyle, borderColor: errors.pace ? 'var(--ms-danger, #ef4444)' : undefined }}
                 />
                 {errors.pace
                   ? <div style={errorStyle}>{errors.pace}</div>
@@ -532,6 +539,8 @@ function PanelContent({
                   return (
                     <button
                       key={d}
+                      className="ms-choice"
+                      data-on={isActive}
                       onClick={() => setRaceDistance(d)}
                       style={{
                         padding: '4px 10px', borderRadius: 'var(--radius-full)',
@@ -601,7 +610,7 @@ function PanelContent({
                     value={raceTargetPace}
                     onChange={(e) => { setRaceTargetPace(e.target.value); if (errors.raceTargetPace) setErrors((p) => ({ ...p, raceTargetPace: '' })) }}
                     placeholder="e.g. 7:30"
-                    style={{ ...inputStyle, borderColor: errors.raceTargetPace ? '#ef4444' : undefined }}
+                    style={{ ...inputStyle, borderColor: errors.raceTargetPace ? 'var(--ms-danger, #ef4444)' : undefined }}
                   />
                   {errors.raceTargetPace
                     ? <div style={errorStyle}>{errors.raceTargetPace}</div>
@@ -633,7 +642,7 @@ function PanelContent({
                     value={raceGoalTime}
                     onChange={(e) => { setRaceGoalTime(e.target.value); if (errors.raceGoalTime) setErrors((p) => ({ ...p, raceGoalTime: '' })) }}
                     placeholder="e.g. 1:45:00"
-                    style={{ ...inputStyle, borderColor: errors.raceGoalTime ? '#ef4444' : undefined }}
+                    style={{ ...inputStyle, borderColor: errors.raceGoalTime ? 'var(--ms-danger, #ef4444)' : undefined }}
                   />
                   {errors.raceGoalTime
                     ? <div style={errorStyle}>{errors.raceGoalTime}</div>
@@ -716,21 +725,22 @@ function PanelContent({
         {/* Actions */}
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
           <button
+            className="ms-btn ms-btn-danger"
             onClick={handleDelete}
             style={{
               padding: '10px 16px', borderRadius: 'var(--radius-sm)',
-              background: 'transparent', color: '#ef4444',
-              border: '1px solid #fca5a5', fontSize: 'var(--font-size-sm)',
+              background: 'transparent', color: 'var(--ms-danger, #ef4444)',
+              border: '1px solid var(--ms-danger-border, #fca5a5)', fontSize: 'var(--font-size-sm)',
               fontWeight: 'var(--font-weight-medium)', cursor: 'pointer',
             }}
           >
             Delete
           </button>
           <div style={{ flex: 1 }} />
-          <button onClick={closePanel} style={secondaryBtnStyle}>Cancel</button>
-          <button onClick={handleSave} style={{
+          <button className="ms-btn ms-btn-ghost" onClick={closePanel} style={secondaryBtnStyle}>Cancel</button>
+          <button className={saved ? 'ms-btn' : 'ms-btn ms-btn-primary'} onClick={handleSave} style={{
             ...primaryBtnStyle,
-            background: saved ? '#22c55e' : 'var(--color-accent)',
+            background: saved ? 'var(--ms-success, #22c55e)' : 'var(--color-accent)',
             transition: 'background 0.2s',
           }}>
             {saved ? 'Saved!' : 'Save changes'}
@@ -836,7 +846,7 @@ const inputStyle: React.CSSProperties = {
 
 const errorStyle: React.CSSProperties = {
   fontSize: 11,
-  color: '#ef4444',
+  color: 'var(--ms-danger, #ef4444)',
   marginTop: 3,
 }
 

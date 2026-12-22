@@ -1,0 +1,497 @@
+/*
+ * Mike style: off-gray page, white cards, one accent, muted semantic colors,
+ * Inter for text and DM Mono for headline numbers.
+ *
+ * Everything here is scoped to [data-style='mike'], set from the "Mike style"
+ * feature flag. !important is needed because the components use inline styles.
+ * Components also read a few --ms-* variables that fall back to classic values.
+ */
+
+/* ── Tokens ──────────────────────────────────────────────────────────────── */
+:root[data-style='mike'] {
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-text-tertiary: #737b89;
+  --color-today-bg: #f5f6ff;
+  --color-today-border: var(--color-accent-border);
+  --color-outside-month: transparent;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-panel: 0 0 0 1px var(--color-border);
+  --ms-shadow: var(--shadow-md);
+
+  --color-status-completed-bg: #dcfce7;
+  --color-status-completed-text: #15803d;
+  --color-status-completed-border: #bbf7d0;
+  --color-status-partial-bg: #fef9c3;
+  --color-status-partial-text: #a16207;
+  --color-status-partial-border: #fef08a;
+  --color-status-missed-bg: #fee2e2;
+  --color-status-missed-text: #b91c1c;
+  --color-status-missed-border: #fecaca;
+  --color-habit-done: #15803d;
+
+  --ms-danger: var(--color-status-missed-text);
+  --ms-danger-border: var(--color-status-missed-border);
+  --ms-success: var(--color-status-completed-text);
+  --ms-score-green: #6fae8a;
+  --ms-score-yellow: #d9b44a;
+  --ms-score-red: #d58080;
+  --ms-effort: var(--color-accent);
+  --ms-heart: #d58080;
+  --ms-slow: 250ms;
+}
+
+:root[data-style='mike'][data-theme='dark'] {
+  --color-text-tertiary: #858da1;
+  --color-today-bg: #1d2033;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --color-status-completed-bg: #10291c;
+  --color-status-completed-text: #86d9a8;
+  --color-status-completed-border: #1c4530;
+  --color-status-partial-bg: #2b2611;
+  --color-status-partial-text: #e6cb74;
+  --color-status-partial-border: #494019;
+  --color-status-missed-bg: #301a1c;
+  --color-status-missed-text: #f0a3a3;
+  --color-status-missed-border: #52292c;
+  --color-habit-done: #86d9a8;
+}
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+[data-style='mike'] :is(.ms-table, .ms-badge, .ms-day, .recharts-cartesian-axis) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every small caps label in the app: 11px, medium, 0.06em */
+[data-style='mike'] [style*='text-transform: uppercase'] {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+}
+
+[data-style='mike'] .ms-value {
+  font-family: var(--font-mono);
+  font-weight: 500 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-style='mike'] .ms-title {
+  font-weight: 600 !important;
+}
+
+/* ── Surfaces ────────────────────────────────────────────────────────────── */
+[data-style='mike'] .ms-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-style='mike'] .ms-page {
+  background: var(--color-bg) !important;
+}
+
+[data-style='mike'] .ms-grid-lane {
+  padding: 20px 20px 16px 12px;
+}
+
+[data-style='mike'] .ms-grid-page {
+  gap: 16px !important;
+}
+
+[data-style='mike'] .ms-divider {
+  display: none;
+}
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+[data-style='mike'] button {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+[data-style='mike'] :is(button, a, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+}
+
+[data-style='mike'] :is(input, textarea, select):not(.ms-bare) {
+  min-height: 36px;
+  border-radius: var(--radius-sm) !important;
+  background: var(--color-surface) !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+[data-style='mike'][data-theme='dark'] :is(input, textarea, select):not(.ms-bare) {
+  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent) !important;
+}
+
+[data-style='mike'] :is(input, textarea, select):not(.ms-bare):focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  outline: none;
+}
+
+[data-style='mike'] .ms-btn {
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-style='mike'] .ms-btn-sm {
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: var(--radius-sm) !important;
+  border-width: 1px !important;
+  font-weight: 500 !important;
+}
+
+[data-style='mike'] .ms-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover) !important;
+}
+
+[data-style='mike'] .ms-btn-primary:disabled {
+  opacity: 0.5;
+}
+
+[data-style='mike'] .ms-btn-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text-primary) 4%, transparent) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-style='mike'] .ms-btn-danger:hover {
+  background: var(--color-status-missed-bg) !important;
+}
+
+[data-style='mike'] .ms-icon-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+[data-style='mike'] .ms-icon-btn:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 6%, transparent) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Choice pills: selected is a tint, never a filled swatch */
+[data-style='mike'] .ms-choice {
+  border-width: 1px !important;
+  font-weight: 500 !important;
+}
+
+[data-style='mike'] .ms-choice[data-on='true'] {
+  background: var(--color-accent-light) !important;
+  border-color: var(--color-accent-border) !important;
+  color: var(--color-accent) !important;
+}
+
+/* ── Header and sidebar ──────────────────────────────────────────────────── */
+[data-style='mike'] .ms-header {
+  height: 56px !important;
+  gap: 8px !important;
+  background: var(--color-bg) !important;
+}
+
+[data-style='mike'] .sidebar-top {
+  height: 56px;
+}
+
+[data-style='mike'] .sidebar-item-main {
+  height: 36px;
+  font-size: var(--font-size-base);
+}
+
+[data-style='mike'] .sidebar-item {
+  border-radius: var(--radius-sm);
+}
+
+[data-style='mike'] .sidebar-item:is([aria-current='page'], [data-active='true']) {
+  font-weight: 500;
+}
+
+/* ── Segmented control ───────────────────────────────────────────────────── */
+[data-style='mike'] .ms-segments {
+  gap: 0 !important;
+  padding: 2px !important;
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  background: color-mix(in srgb, var(--color-text-primary) 6%, transparent) !important;
+}
+
+[data-style='mike'] .ms-segments > button {
+  position: relative;
+  height: 28px;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  font-weight: 500 !important;
+}
+
+[data-style='mike'] .ms-segments > button:is(:hover, [aria-pressed='true']) {
+  color: var(--color-text-primary) !important;
+}
+
+.ms-segment-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--color-surface-elevated);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ms-segment-label {
+  position: relative;
+}
+
+/* ── Activity filters: a dot carries the color, the pill stays quiet ─────── */
+[data-style='mike'] .ms-filter {
+  height: 28px;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--color-text-tertiary) !important;
+}
+
+[data-style='mike'] .ms-filter[aria-pressed='true'] {
+  color: var(--color-text-primary) !important;
+}
+
+[data-style='mike'] .ms-filter:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent) !important;
+}
+
+.ms-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--c);
+}
+
+[aria-pressed='true'] > .ms-dot {
+  background: var(--c);
+}
+
+/* ── Activity badges ─────────────────────────────────────────────────────── */
+[data-style='mike'] .ms-badge {
+  --ink: color-mix(in srgb, var(--c) 72%, var(--color-text-primary));
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--c) 10%, transparent) !important;
+  color: var(--ink) !important;
+  transition: background-color 150ms ease !important;
+}
+
+[data-style='mike'] .ms-badge > span:nth-child(2) {
+  color: var(--ink) !important;
+  opacity: 1 !important;
+  letter-spacing: 0 !important;
+}
+
+[data-style='mike'] button.ms-badge:hover {
+  background: color-mix(in srgb, var(--c) 18%, transparent) !important;
+}
+
+[data-style='mike'] .ms-badge-planned {
+  border: 1px dashed color-mix(in srgb, var(--c) 45%, var(--color-border)) !important;
+  background: transparent !important;
+}
+
+[data-style='mike'] button.ms-badge-planned:hover {
+  background: color-mix(in srgb, var(--c) 8%, transparent) !important;
+}
+
+[data-style='mike'] .ms-badge-planned > span:nth-child(2) {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Rest is the absence of a workout, so it recedes */
+[data-style='mike'] .ms-badge-rest {
+  background: transparent !important;
+  --ink: var(--color-text-tertiary);
+}
+
+/* ── Calendar ────────────────────────────────────────────────────────────── */
+[data-style='mike'] .ms-day {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md) !important;
+}
+
+[data-style='mike'] .ms-day[data-outside='true'] {
+  border-color: transparent;
+}
+
+[data-style='mike'] .ms-day[data-today='true'] {
+  border-color: var(--color-accent-border);
+}
+
+[data-style='mike'] .ms-day[data-race='true'] {
+  border-color: var(--color-race-gradient-end);
+  box-shadow: none !important;
+}
+
+/* Quarter and half-year months already sit in a card */
+[data-style='mike'] .ms-day[data-compact='true'] {
+  border-color: transparent;
+  border-radius: var(--radius-sm) !important;
+}
+
+[data-style='mike'] .ms-race {
+  background: var(--color-race-pill-bg) !important;
+  border-radius: 6px !important;
+  color: var(--color-race-pill-text) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+
+[data-style='mike'] .ms-race span {
+  color: inherit !important;
+}
+
+[data-style='mike'] .ms-keydate-race {
+  background: var(--color-race-pill-bg) !important;
+  border-color: transparent !important;
+  color: var(--color-race-pill-text) !important;
+}
+
+/* ── Status ──────────────────────────────────────────────────────────────── */
+.ms-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ms-status[data-status='completed'] {
+  background: var(--color-status-completed-bg);
+  color: var(--color-status-completed-text);
+}
+
+.ms-status[data-status='partial'] {
+  background: var(--color-status-partial-bg);
+  color: var(--color-status-partial-text);
+}
+
+.ms-status[data-status='missed'] {
+  background: var(--color-status-missed-bg);
+  color: var(--color-status-missed-text);
+}
+
+.ms-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  color: var(--color-text-secondary);
+}
+
+.ms-delta[data-dir='up'] {
+  background: var(--color-status-completed-bg);
+  color: var(--color-status-completed-text);
+}
+
+.ms-delta[data-dir='down'] {
+  background: var(--color-status-missed-bg);
+  color: var(--color-status-missed-text);
+}
+
+/* ── Review ──────────────────────────────────────────────────────────────── */
+[data-style='mike'] .ms-equal {
+  min-width: 0;
+}
+
+[data-style='mike'] .ms-plan-row {
+  border-color: transparent !important;
+  border-radius: 6px !important;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+[data-style='mike'] .ms-table :is(thead tr, tbody tr, th, td) {
+  background: transparent !important;
+}
+
+[data-style='mike'] .ms-table td {
+  color: var(--color-text-primary) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+
+[data-style='mike'] .ms-table tbody tr[data-current='true'] td {
+  font-weight: 600 !important;
+}
+
+[data-style='mike'] .ms-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+[data-style='mike'] .ms-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 3%, transparent) !important;
+}
+
+[data-style='mike'] .ms-table tbody tr:last-child {
+  border-bottom: none !important;
+}
+
+/* ── Charts ──────────────────────────────────────────────────────────────── */
+[data-style='mike'] .recharts-cartesian-grid line {
+  stroke: var(--color-border-light);
+  stroke-dasharray: none;
+}
+
+[data-style='mike'] .recharts-cartesian-axis-tick text {
+  fill: var(--color-text-tertiary);
+}
+
+[data-style='mike'] .recharts-tooltip-cursor {
+  fill: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+}
+
+[data-style='mike'] .recharts-legend-item-text {
+  color: var(--color-text-secondary) !important;
+}
+
+/* ── First load ──────────────────────────────────────────────────────────── */
+.ms-boot {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-boot::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  animation: spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-style='mike'] * {
+    transition-duration: 0.01ms !important;
+  }
+}

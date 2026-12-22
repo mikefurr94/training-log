@@ -94,7 +94,7 @@ export default function MonthReviewGrid({ anchor, onSelectWeek }: Props) {
       </div>
 
       {/* Month summary bar */}
-      <div style={{
+      <div className="ms-card" style={{
         display: 'flex', gap: 16, padding: '14px 20px',
         background: 'var(--color-surface)', border: '1px solid var(--color-border)',
         borderRadius: 'var(--radius-md)', alignItems: 'center',

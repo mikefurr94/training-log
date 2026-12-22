@@ -306,7 +306,7 @@ function Stat({ label, value, unit, children }: { label: string; value: string; 
         textTransform: 'uppercase', color: 'var(--color-text-tertiary)',
       }}>{label}</span>
       <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, whiteSpace: 'nowrap' }}>
-        <span style={{
+        <span className="ms-value" style={{
           fontSize: 'var(--font-size-2xl)', fontWeight: 700, lineHeight: 1.1,
           letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums',
         }}>{value}</span>
@@ -330,7 +330,7 @@ function SectionTitle({ title, action }: { title: string; action?: React.ReactNo
 
 function AddButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{
+    <button className="ms-btn-sm" onClick={onClick} style={{
       height: 32, padding: '0 12px', borderRadius: 'var(--radius-md)',
       fontSize: 'var(--font-size-sm)', fontWeight: 600,
       color: 'var(--color-accent)', background: 'var(--color-accent-light)',

@@ -68,7 +68,7 @@ export default function GridView({ anchor, activitiesByDate }: Props) {
   const currentWeekStart = startOfWeek(new Date(), { weekStartsOn: 1 }).getTime()
 
   return (
-    <div style={{
+    <div className="ms-grid-page" style={{
       height: '100%',
       overflow: 'auto',
       padding: '20px 24px 40px',
@@ -147,7 +147,7 @@ function ActivityTooltip({ activity, x, y, distanceUnit }: {
       background: 'var(--color-surface)',
       border: '1px solid var(--color-border)',
       borderRadius: 'var(--radius-md)',
-      boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+      boxShadow: 'var(--ms-shadow, 0 4px 16px rgba(0,0,0,0.12))',
       padding: '8px 10px',
       pointerEvents: 'none',
       zIndex: 1000,
@@ -235,7 +235,7 @@ function ActivityGrid({
     .map(({ col }) => col)
 
   return (
-    <div>
+    <div className="ms-card ms-grid-lane">
       {/* Lane header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, marginLeft: DAY_LABEL_WIDTH }}>
         <span style={{ fontSize: 16 }}>{colors.emoji}</span>

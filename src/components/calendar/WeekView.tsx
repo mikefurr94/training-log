@@ -132,6 +132,7 @@ function WeekDayColumn({
       {/* Planned race card */}
       {plannedRace && (
         <button
+          className="ms-race"
           onClick={() => openPlannedPanel(plannedRace, key)}
           style={{
             display: 'flex', flexDirection: 'column', gap: 3,
@@ -173,6 +174,7 @@ function WeekDayColumn({
           {dayKeyDates.map((kd) => (
             <button
               key={kd.id}
+              className={kd.type === 'race' ? 'ms-keydate-race' : undefined}
               onClick={() => openKeyDateModal(kd)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 4,
@@ -281,7 +283,7 @@ function MobileWeekView({
             borderRadius: 8,
             background: 'var(--color-surface)',
             border: `1.5px solid ${dragState.ghost.colorHex}`,
-            boxShadow: '0 8px 28px rgba(0,0,0,0.22)',
+            boxShadow: 'var(--ms-shadow, 0 8px 28px rgba(0,0,0,0.22))',
             opacity: 0.93,
             fontSize: 13,
             fontWeight: 600,
@@ -396,6 +398,7 @@ function MobileDayRow({
             }}
           >
             <button
+              className="ms-race"
               onClick={() => openPlannedPanel(plannedRace, key)}
               style={{
                 display: 'flex', flexDirection: 'column', gap: 3,
@@ -436,6 +439,7 @@ function MobileDayRow({
         {dayKeyDates.map((kd) => (
           <button
             key={kd.id}
+            className={kd.type === 'race' ? 'ms-keydate-race' : undefined}
             onClick={() => openKeyDateModal(kd)}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 4,

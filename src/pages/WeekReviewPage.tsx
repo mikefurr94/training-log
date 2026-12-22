@@ -8,8 +8,9 @@ import { useWeekPlan } from '../hooks/useWeekPlan'
 import { useIsMobile } from '../hooks/useIsMobile'
 import WeekReviewCell from '../components/planning/WeekReviewCell'
 import MonthReviewGrid from '../components/planning/MonthReviewGrid'
+import StatusIcon from '../components/ui/StatusIcon'
 import QuarterReviewGrid from '../components/planning/QuarterReviewGrid'
-import { STATUS_ICONS, STATUS_COLORS, matchActualToPlanned, getPlannedActivityLabel, getPlannedActivityEmoji, secondsToPaceString, speedToSecondsPerMile } from '../utils/planningUtils'
+import { STATUS_COLORS, matchActualToPlanned, getPlannedActivityLabel, getPlannedActivityEmoji, secondsToPaceString, speedToSecondsPerMile } from '../utils/planningUtils'
 import type { PlanStatus, PlannedActivity, StravaActivity, PlanMatchResult } from '../store/types'
 
 const STATUSES: PlanStatus[] = ['completed', 'partial', 'missed']
@@ -78,14 +79,14 @@ export default function WeekReviewPage() {
               const colors = STATUS_COLORS[s]
               return (
                 <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontSize: 12 }}>{STATUS_ICONS[s]}</span>
+                  <span style={{ fontSize: 12 }}><StatusIcon status={s} /></span>
                   <span style={{ fontSize: 11, color: colors.text, fontWeight: 600, textTransform: 'capitalize' }}>{s}</span>
                 </div>
               )
             })}
           </div>
           <div style={{ flex: 1 }} />
-          <button onClick={() => setShowExport((v) => !v)} style={{
+          <button className="ms-btn-sm ms-choice" data-on={showExport} onClick={() => setShowExport((v) => !v)} style={{
             ...ghostBtnStyle,
             background: showExport ? 'var(--color-accent-light)' : 'transparent',
             color: showExport ? 'var(--color-accent)' : 'var(--color-text-secondary)',
@@ -114,7 +115,7 @@ export default function WeekReviewPage() {
             overflow: isMobile ? 'hidden' : undefined,
           }}>
             {days.map((day, i) => (
-              <div key={format(day.date, 'yyyy-MM-dd')} style={{
+              <div key={format(day.date, 'yyyy-MM-dd')} className="ms-equal" style={{
                 flex: isMobile ? undefined : 1,
                 borderBottom: isMobile && i < 6 ? '1px solid var(--color-border)' : undefined,
               }}>
@@ -130,7 +131,7 @@ export default function WeekReviewPage() {
           </div>
 
           {/* Summary bar */}
-          <div style={{
+          <div className="ms-card" style={{
             display: 'flex', gap: isMobile ? 8 : 16,
             padding: isMobile ? '10px 12px' : '14px 20px',
             background: 'var(--color-surface)', border: '1px solid var(--color-border)',
@@ -146,7 +147,7 @@ export default function WeekReviewPage() {
               const c = STATUS_COLORS[status]
               return (
                 <div key={status} style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 3 : 5 }}>
-                  <span style={{ fontSize: isMobile ? 11 : 13 }}>{STATUS_ICONS[status]}</span>
+                  <span style={{ fontSize: isMobile ? 11 : 13 }}><StatusIcon status={status} /></span>
                   <span style={{ fontSize: isMobile ? 12 : 'var(--font-size-sm)', color: c.text, fontWeight: 700 }}>{value}</span>
                   <span style={{ fontSize: isMobile ? 10 : 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', textTransform: 'capitalize' }}>{status}</span>
                 </div>
@@ -244,7 +245,7 @@ function ExportModal({ days, weekLabel, onClose, isMobile }: { days: DayData[]; 
       background: 'var(--color-surface)', borderRadius: 'var(--radius-md)',
       overflow: 'auto', border: '1px solid var(--color-border)',
       width: isMobile ? '95vw' : 700, maxWidth: '95vw', maxHeight: isMobile ? '85vh' : undefined,
-      boxShadow: '0 20px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.10)',
+      boxShadow: 'var(--ms-shadow, 0 20px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.10))',
     }}>
       <div style={{
         padding: isMobile ? '12px 16px' : '20px 28px 18px', borderBottom: '1px solid var(--color-border)',
@@ -258,7 +259,7 @@ function ExportModal({ days, weekLabel, onClose, isMobile }: { days: DayData[]; 
             </div>
           )}
         </div>
-        <button onClick={onClose} aria-label="Close" style={{
+        <button className="ms-icon-btn" onClick={onClose} aria-label="Close" style={{
           marginLeft: 'auto', width: 28, height: 28, borderRadius: 'var(--radius-sm)',
           border: '1px solid var(--color-border)', background: 'transparent',
           color: 'var(--color-text-tertiary)', fontSize: 18, lineHeight: 1, cursor: 'pointer',
@@ -289,7 +290,7 @@ function ExportModal({ days, weekLabel, onClose, isMobile }: { days: DayData[]; 
               const statusColors = (!row.isFuture && row.result) ? STATUS_COLORS[row.result.status] : null
               const targetCell = row.result ? `${getPlannedActivityEmoji(row.result.planned)}  ${getPlannedActivityLabel(row.result.planned)}` : '—'
               const actualCell = row.isFuture ? '—' : buildActualLabel(row.result, row.actual, row.isUnplanned)
-              const statusIcon = row.isFuture ? '' : (row.result ? STATUS_ICONS[row.result.status] : row.isUnplanned ? '➕' : '')
+              const statusIcon = row.isFuture ? '' : (row.result ? <StatusIcon status={row.result.status} /> : row.isUnplanned ? '➕' : '')
               const tdBase: React.CSSProperties = {
                 padding: isMobile ? '8px 8px' : '11px 20px', fontSize: isMobile ? 11 : 12, color: 'var(--color-text-primary)',
                 borderBottom: i < rows.length - 1 ? '1px solid var(--color-border)' : 'none',

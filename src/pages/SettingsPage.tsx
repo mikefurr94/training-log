@@ -60,12 +60,12 @@ export default function SettingsPage() {
       </div>
 
       {stravaStatus === 'error' && (
-        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', background: '#fef2f2', color: '#ef4444', fontSize: 'var(--font-size-sm)' }}>
+        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', background: '#fef2f2', color: 'var(--ms-danger, #ef4444)', fontSize: 'var(--font-size-sm)' }}>
           Something went wrong connecting to Strava. Please try again.
         </div>
       )}
 
-      <section style={{
+      <section className="ms-card" style={{
         background: 'var(--color-surface)',
         border: '1px solid var(--color-border)',
         borderRadius: 'var(--radius-lg)',
@@ -82,7 +82,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section style={{
+      <section className="ms-card" style={{
         background: 'var(--color-surface)',
         border: '1px solid var(--color-border)',
         borderRadius: 'var(--radius-lg)',
@@ -100,6 +100,7 @@ export default function SettingsPage() {
         </div>
         {stravaConnected ? (
           <button
+            className="ms-btn ms-btn-ghost"
             onClick={handleDisconnectStrava}
             disabled={disconnecting}
             style={secondaryButtonStyle}
@@ -107,11 +108,11 @@ export default function SettingsPage() {
             {disconnecting ? 'Disconnecting…' : 'Disconnect'}
           </button>
         ) : (
-          <a href="/api/auth?action=strava-connect" style={primaryButtonStyle}>Connect Strava</a>
+          <a href="/api/auth?action=strava-connect" className="ms-btn" style={primaryButtonStyle}>Connect Strava</a>
         )}
       </section>
 
-      <button onClick={handleLogout} style={{ ...secondaryButtonStyle, alignSelf: 'flex-start' }}>
+      <button className="ms-btn ms-btn-ghost" onClick={handleLogout} style={{ ...secondaryButtonStyle, alignSelf: 'flex-start' }}>
         Log out
       </button>
     </div>

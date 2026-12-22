@@ -28,7 +28,9 @@ export default function ActivityBadge({ activity, compact = false, onClick }: Pr
     <button
       onClick={handleClick}
       title={activity.name}
+      className="ms-badge"
       style={{
+        '--c': colors.hex,
         display: 'flex',
         alignItems: 'center',
         gap: compact ? 3 : 4,
@@ -43,7 +45,7 @@ export default function ActivityBadge({ activity, compact = false, onClick }: Pr
         transition: 'all var(--transition-fast)',
         overflow: 'hidden',
         minWidth: 0,
-      }}
+      } as React.CSSProperties}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = colors.bg
         e.currentTarget.style.color = colors.light

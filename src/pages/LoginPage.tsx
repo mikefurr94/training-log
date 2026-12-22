@@ -27,14 +27,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{
+    <div className="ms-page" style={{
       minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       background: 'linear-gradient(135deg, #f8f9fa 0%, #eef2ff 100%)',
     }}>
-      <div style={{
+      <div className="ms-card" style={{
         background: 'var(--color-surface)',
         borderRadius: 'var(--radius-xl)',
         boxShadow: 'var(--shadow-lg)',
@@ -98,10 +98,11 @@ export default function LoginPage() {
             style={inputStyle}
           />
           {error && (
-            <p style={{ color: '#ef4444', fontSize: 'var(--font-size-sm)', margin: 0 }}>{error}</p>
+            <p style={{ color: 'var(--ms-danger, #ef4444)', fontSize: 'var(--font-size-sm)', margin: 0 }}>{error}</p>
           )}
           <button
             type="submit"
+            className="ms-btn ms-btn-primary"
             disabled={submitting || !username || !password}
             style={{
               padding: '12px 24px',
