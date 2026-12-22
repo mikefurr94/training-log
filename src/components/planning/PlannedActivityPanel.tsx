@@ -47,9 +47,9 @@ function getClothingRecommendation(feelsLike: number): ClothingItem[] {
   ]
 }
 
-const WORKOUT_TYPES: WorkoutType[] = [
-  'Upper Body', 'Lower Body', 'Full Body', 'Core', 'Push', 'Pull', 'Legs',
-]
+// Limited to push/pull/legs for now. 'Upper Body', 'Lower Body', 'Full Body' and
+// 'Core' are still valid types and can be added back here.
+const WORKOUT_TYPES: WorkoutType[] = ['Push', 'Pull', 'Legs']
 
 type ActivityTypeChoice = PlannedActivity['type']
 type PaceMode = 'pace' | 'time'
@@ -163,6 +163,14 @@ function PanelContent({
 }) {
   const date = parseISO(dateStr)
   const colors = getActivityColor(activity.type as any)
+  const showRunPace = useAppStore((s) => s.featureFlags.runPaceEnabled)
+  const showScheduledTime = useAppStore((s) => s.featureFlags.scheduledTimeEnabled)
+
+  // Keep an older workout's type selectable so opening it doesn't change it
+  const workoutTypeOptions =
+    activity.type === 'WeightTraining' && !WORKOUT_TYPES.includes(activity.workoutType)
+      ? [activity.workoutType, ...WORKOUT_TYPES]
+      : WORKOUT_TYPES
 
   const dayIndex = date.getDay() as WeekDayIndex
   const ws = startOfWeek(date, { weekStartsOn: 1 })
@@ -177,7 +185,7 @@ function PanelContent({
     activity.type === 'Run' ? activity.targetPace : ''
   )
   const [workoutType, setWorkoutType] = useState<WorkoutType>(
-    activity.type === 'WeightTraining' ? activity.workoutType : 'Upper Body'
+    activity.type === 'WeightTraining' ? activity.workoutType : 'Push'
   )
   // Race-specific state
   const [raceName, setRaceName] = useState(activity.type === 'Race' ? (activity.name ?? '') : '')
@@ -206,7 +214,7 @@ function PanelContent({
     setType(activity.type)
     setTargetDistance(activity.type === 'Run' ? String(activity.targetDistance) : '')
     setTargetPace(activity.type === 'Run' ? activity.targetPace : '')
-    setWorkoutType(activity.type === 'WeightTraining' ? activity.workoutType : 'Upper Body')
+    setWorkoutType(activity.type === 'WeightTraining' ? activity.workoutType : 'Push')
     setRaceName(activity.type === 'Race' ? (activity.name ?? '') : '')
     setRaceDistance(activity.type === 'Race' ? (activity.distance ?? '') : '')
     setRaceGoalTime(activity.type === 'Race' ? (activity.goalTime ?? '') : '')
@@ -237,7 +245,7 @@ function PanelContent({
       if (!targetDistance || isNaN(dist) || dist <= 0) {
         newErrors.distance = 'Enter a distance greater than 0'
       }
-      if (targetPace && !/^\d+:\d{2}$/.test(targetPace)) {
+      if (showRunPace && targetPace && !/^\d+:\d{2}$/.test(targetPace)) {
         newErrors.pace = 'Use MM:SS format (e.g. 8:30)'
       }
     }
@@ -482,22 +490,24 @@ function PanelContent({
               />
               {errors.distance && <div style={errorStyle}>{errors.distance}</div>}
             </div>
-            <div>
-              <label style={labelStyle}>Target pace (MM:SS /mi) — optional</label>
-              <input
-                type="text" value={targetPace}
-                onChange={(e) => {
-                  setTargetPace(e.target.value)
-                  if (errors.pace) setErrors((prev) => ({ ...prev, pace: '' }))
-                }}
-                placeholder="e.g. 8:30"
-                style={{ ...inputStyle, borderColor: errors.pace ? '#ef4444' : undefined }}
-              />
-              {errors.pace
-                ? <div style={errorStyle}>{errors.pace}</div>
-                : <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 3 }}>Leave blank to skip pace matching</div>
-              }
-            </div>
+            {showRunPace && (
+              <div>
+                <label style={labelStyle}>Target pace (MM:SS /mi) — optional</label>
+                <input
+                  type="text" value={targetPace}
+                  onChange={(e) => {
+                    setTargetPace(e.target.value)
+                    if (errors.pace) setErrors((prev) => ({ ...prev, pace: '' }))
+                  }}
+                  placeholder="e.g. 8:30"
+                  style={{ ...inputStyle, borderColor: errors.pace ? '#ef4444' : undefined }}
+                />
+                {errors.pace
+                  ? <div style={errorStyle}>{errors.pace}</div>
+                  : <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 3 }}>Leave blank to skip pace matching</div>
+                }
+              </div>
+            )}
           </>
         )}
 
@@ -644,7 +654,7 @@ function PanelContent({
               onChange={(e) => setWorkoutType(e.target.value as WorkoutType)}
               style={{ ...inputStyle, cursor: 'pointer' }}
             >
-              {WORKOUT_TYPES.map((wt) => (
+              {workoutTypeOptions.map((wt) => (
                 <option key={wt} value={wt}>{wt}</option>
               ))}
             </select>
@@ -652,7 +662,7 @@ function PanelContent({
         )}
 
         {/* Scheduled time */}
-        {type !== 'Rest' && (
+        {showScheduledTime && type !== 'Rest' && (
           <div>
             <label style={labelStyle}>Scheduled time</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

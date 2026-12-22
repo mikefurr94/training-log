@@ -144,6 +144,8 @@ export type WeekScore = 'green' | 'yellow' | 'red'
 
 export interface FeatureFlags {
   chatEnabled: boolean
+  runPaceEnabled?: boolean
+  scheduledTimeEnabled?: boolean
 }
 
 // ── Theme ────────────────────────────────────────────────────────────────────
