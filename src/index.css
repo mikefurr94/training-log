@@ -277,6 +277,35 @@ button {
   background: #555b72;
 }
 
+/* Habits */
+.habit-ring {
+  border: 2px solid color-mix(in srgb, var(--color-text-tertiary) 55%, transparent);
+  transition: border-color var(--transition-base), background var(--transition-base);
+}
+.habit-check:hover:not(:disabled) .habit-ring {
+  border-color: var(--color-accent);
+  background: var(--color-accent-light);
+}
+.habit-check:focus-visible,
+.habit-name:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.habit-row {
+  transition: background var(--transition-base);
+}
+.habit-row:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+}
+.habit-edit {
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+.habit-row:hover .habit-edit,
+.habit-name:focus-visible .habit-edit {
+  opacity: 1;
+}
+
 /* Loading skeleton animation */
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 1; }

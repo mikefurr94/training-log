@@ -5,13 +5,13 @@ import { loadHabitDays, loadHabitDefinitions, saveHabitDay, saveHabitDefinitions
 import type { HabitCounts } from '../store/habitTypes'
 
 /**
- * Loads habits from the server, then saves whatever changes. `ready` stays false
+ * Loads habits from the server, then saves whatever changes. Stays 'loading'
  * until the load finishes so early clicks can't overwrite saved history.
  */
 export function useHabitSync() {
   const userId = useAppStore((s) => s.user?.id)
   const setError = useAppStore((s) => s.setError)
-  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
   useEffect(() => {
     if (!userId) return
@@ -72,10 +72,12 @@ export function useHabitSync() {
             timer = setTimeout(pending, 800)
           }
         })
-        setReady(true)
+        setStatus('ready')
       })
       .catch((err: Error) => {
-        if (!cancelled) setError(err.message)
+        if (cancelled) return
+        setError(err.message)
+        setStatus('error')
       })
 
     return () => {
@@ -86,5 +88,5 @@ export function useHabitSync() {
     }
   }, [userId, setError])
 
-  return ready
+  return status
 }

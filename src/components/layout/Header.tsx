@@ -6,6 +6,8 @@ import { getDateRange } from '../../utils/dateUtils'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import ViewToggle from '../ui/ViewToggle'
 import ActivityFilters from '../ui/ActivityFilters'
+import { HabitViewToggle, HabitWeekNav } from '../habits/HabitControls'
+import { useHabitStore } from '../../store/useHabitStore'
 import type { AppMode } from '../../store/types'
 
 // ── Tab SVG Icons (same style as SideNav) ────────────────────────────────────
@@ -109,6 +111,8 @@ function DesktopHeader() {
   const { label } = useCalendarRange()
 
   const isTraining = activeApp === 'training'
+  const isHabitsMode = isTraining && appMode === 'habits'
+  const habitView = useHabitStore((s) => s.habitView)
   const isCalendarMode = isTraining && appMode === 'calendar'
   const isGridMode = isTraining && appMode === 'grid'
   const showCalendarNav = isTraining && (appMode === 'calendar' || appMode === 'grid')
@@ -169,7 +173,11 @@ function DesktopHeader() {
         </div>
       )}
 
+      {isHabitsMode && habitView === 'week' && <HabitWeekNav />}
+
       <div style={{ flex: 1 }} />
+
+      {isHabitsMode && <HabitViewToggle />}
 
       {showFilters && (
         <div style={{ flexShrink: 1, minWidth: 0, overflow: 'hidden' }}>
@@ -209,7 +217,7 @@ function DesktopHeader() {
         </>
       )}
 
-      {isTraining && (
+      {isTraining && appMode !== 'habits' && (
         <button onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
           padding: '4px 10px', borderRadius: 'var(--radius-sm)', fontSize: 'var(--font-size-sm)',
           fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-secondary)',
@@ -308,7 +316,7 @@ function MobileHeader() {
                 Plan
               </button>
             )}
-            {isTraining && (
+            {isTraining && appMode !== 'habits' && (
               <button onClick={() => setDistanceUnit(distanceUnit === 'mi' ? 'km' : 'mi')} style={{
                 padding: '4px 10px', borderRadius: 'var(--radius-sm)',
                 fontSize: 'var(--font-size-sm)', fontWeight: 500,

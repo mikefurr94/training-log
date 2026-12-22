@@ -252,9 +252,9 @@ export default function HabitDetailPanel() {
                     cursor: 'pointer',
                     border: habit.archived
                       ? '1px solid var(--color-border)'
-                      : '1px solid #fca5a5',
-                    background: habit.archived ? 'var(--color-bg)' : '#fef2f2',
-                    color: habit.archived ? 'var(--color-text-secondary)' : '#dc2626',
+                      : '1px solid var(--color-status-missed-border)',
+                    background: habit.archived ? 'var(--color-bg)' : 'var(--color-status-missed-bg)',
+                    color: habit.archived ? 'var(--color-text-secondary)' : 'var(--color-status-missed-text)',
                   }}
                 >
                   {habit.archived ? 'Unarchive habit' : 'Archive habit'}
@@ -431,7 +431,7 @@ function ActionButton({ onClick, disabled, flash, children }: {
         fontSize: 'var(--font-size-sm)', fontWeight: 600, cursor: disabled ? 'default' : 'pointer',
         border: flash ? '1px solid #10b981' : '1px solid var(--color-border)',
         background: flash ? 'rgba(16, 185, 129, 0.12)' : 'var(--color-bg)',
-        color: flash ? '#047857' : disabled ? 'var(--color-text-tertiary)' : 'var(--color-text-secondary)',
+        color: flash ? 'var(--color-status-completed-text)' : disabled ? 'var(--color-text-tertiary)' : 'var(--color-text-secondary)',
         opacity: disabled ? 0.5 : 1,
         transition: 'background 150ms ease, border-color 150ms ease, color 150ms ease',
       }}
