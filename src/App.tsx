@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAppStore } from './store/useAppStore'
 import { useSupabaseSync } from './hooks/useSupabaseSync'
-import { useMikeStyle } from './hooks/useMikeStyle'
 import { fetchMe } from './api/auth'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
@@ -13,7 +12,6 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const user = useAppStore((s) => s.user)
   const setUser = useAppStore((s) => s.setUser)
   const setStravaConnected = useAppStore((s) => s.setStravaConnected)
-  const mike = useMikeStyle()
   const [checked, setChecked] = useState(false)
 
   useEffect(() => {
@@ -28,19 +26,13 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  if (!checked) return mike ? <div className="ms-boot" /> : null
+  if (!checked) return null
   if (!user) return <Navigate to="/login" replace />
   return <>{children}</>
 }
 
 function AppInner() {
   useSupabaseSync()
-  const mike = useMikeStyle()
-  useLayoutEffect(() => {
-    if (mike) document.documentElement.setAttribute('data-style', 'mike')
-    else document.documentElement.removeAttribute('data-style')
-  }, [mike])
-
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

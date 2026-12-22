@@ -103,7 +103,7 @@ export default function HeartRateChart({ streams, isLoading }: Props) {
           color: 'var(--color-text-secondary)',
           fontWeight: 500,
         }}>
-          avg <strong style={{ color: 'var(--ms-danger, #ef4444)' }}>{avgHR}</strong> bpm
+          avg <strong style={{ color: '#ef4444' }}>{avgHR}</strong> bpm
         </span>
       </div>
 
@@ -111,8 +111,8 @@ export default function HeartRateChart({ streams, isLoading }: Props) {
         <AreaChart data={chartData} margin={{ top: 4, right: 0, bottom: 0, left: -16 }}>
           <defs>
             <linearGradient id="hrGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--ms-heart, #ef4444)" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="var(--ms-heart, #ef4444)" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#ef4444" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="#ef4444" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-light)" vertical={false} />
@@ -134,7 +134,7 @@ export default function HeartRateChart({ streams, isLoading }: Props) {
           />
           <ReferenceLine
             y={avgHR}
-            stroke="var(--ms-heart, #ef4444)"
+            stroke="#ef4444"
             strokeDasharray="4 4"
             strokeOpacity={0.5}
           />
@@ -151,7 +151,7 @@ export default function HeartRateChart({ streams, isLoading }: Props) {
                   fontSize: 'var(--font-size-xs)',
                   boxShadow: 'var(--shadow-md)',
                 }}>
-                  <div style={{ color: 'var(--ms-danger, #ef4444)', fontWeight: 600 }}>{hr} bpm</div>
+                  <div style={{ color: '#ef4444', fontWeight: 600 }}>{hr} bpm</div>
                   <div style={{ color: 'var(--color-text-tertiary)' }}>{dist} {distanceUnit}</div>
                 </div>
               )
@@ -160,7 +160,7 @@ export default function HeartRateChart({ streams, isLoading }: Props) {
           <Area
             type="monotone"
             dataKey="hr"
-            stroke="var(--ms-heart, #ef4444)"
+            stroke="#ef4444"
             strokeWidth={2}
             fill="url(#hrGradient)"
             dot={false}

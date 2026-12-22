@@ -7,7 +7,6 @@ import { format, subWeeks, startOfWeek, addDays } from 'date-fns'
 import { useHabitStore } from '../../store/useHabitStore'
 import { usePeriod } from '../../hooks/usePeriod'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import { useMikeStyle } from '../../hooks/useMikeStyle'
 import { buildHabitWeekStats } from '../../utils/habitUtils'
 
 const WEEKS_TO_SHOW = 12
@@ -41,7 +40,6 @@ export default function HabitDashboard() {
     [weekStats, sortedHabits]
   )
 
-  const mike = useMikeStyle()
   const chartInterval = isMobile ? 2 : 1
 
   return (
@@ -51,7 +49,7 @@ export default function HabitDashboard() {
     }}>
       {/* Weekly completion rates chart */}
       <section>
-        <SectionHeader title={mike ? 'Weekly completion' : 'Weekly Completion'} subtitle={`${WEEKS_TO_SHOW}-wk`} isMobile={isMobile} />
+        <SectionHeader title="Weekly Completion" subtitle={`${WEEKS_TO_SHOW}-wk`} isMobile={isMobile} />
         <ChartCard isMobile={isMobile}>
           <ResponsiveContainer width="100%" height={isMobile ? 180 : 220}>
             <LineChart data={lineData} margin={{ top: 4, right: 4, left: isMobile ? -28 : -20, bottom: 0 }}>
@@ -70,7 +68,7 @@ export default function HabitDashboard() {
 
       {/* Weekly Review */}
       <section>
-        <SectionHeader title={mike ? 'Weekly review' : 'Weekly Review'} subtitle="8-wk" isMobile={isMobile} />
+        <SectionHeader title="Weekly Review" subtitle="8-wk" isMobile={isMobile} />
         <WeeklyReview weekStart={weekStart} habits={sortedHabits} habitCounts={habitCounts} isMobile={isMobile} />
       </section>
     </div>
@@ -82,7 +80,7 @@ export default function HabitDashboard() {
 function SectionHeader({ title, subtitle, isMobile = false }: { title: string; subtitle?: string; isMobile?: boolean }) {
   return (
     <div style={{ marginBottom: isMobile ? 8 : 12 }}>
-      <h2 className="ms-title" style={{
+      <h2 style={{
         fontSize: isMobile ? 'var(--font-size-base)' : 'var(--font-size-md)', fontWeight: 'var(--font-weight-bold)',
         color: 'var(--color-text-primary)', letterSpacing: '-0.3px', display: 'inline',
       }}>{title}</h2>
@@ -96,7 +94,7 @@ function SectionHeader({ title, subtitle, isMobile = false }: { title: string; s
 
 function ChartCard({ children, isMobile = false }: { children: React.ReactNode; isMobile?: boolean }) {
   return (
-    <div className="ms-card" style={{
+    <div style={{
       background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
       border: '1px solid var(--color-border)', padding: isMobile ? '10px 8px 4px' : '16px 16px 8px',
     }}>{children}</div>
@@ -153,7 +151,7 @@ function WeeklyReview({ weekStart, habits, habitCounts, isMobile }: {
   }, [habits, habitCounts, weekStart.getTime()])
 
   return (
-    <div className="ms-card" style={{
+    <div style={{
       background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
       border: '1px solid var(--color-border)', overflow: 'hidden',
     }}>

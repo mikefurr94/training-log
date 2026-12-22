@@ -11,7 +11,6 @@ import { useAppStore } from '../store/useAppStore'
 import { usePeriod } from '../hooks/usePeriod'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { useMikeStyle } from '../hooks/useMikeStyle'
 import { mapStravaType, getActivityColor, ACTIVITY_COLORS } from '../utils/activityColors'
 import { metersToMiles, formatDuration } from '../utils/formatters'
 import type { StravaActivity } from '../store/types'
@@ -82,8 +81,6 @@ export default function DashboardPage() {
   const activitiesByDate = useDashboardData(asOf)
   const distanceUnit = useAppStore((s) => s.distanceUnit)
   const isMobile = useIsMobile()
-  // Mike style uses sentence case
-  const mike = useMikeStyle()
 
   const weekStats = useMemo(
     () => buildWeekStats(activitiesByDate, WEEKS_TO_SHOW, asOf),
@@ -128,7 +125,7 @@ export default function DashboardPage() {
 
       {/* ── Section: This week summary cards ── */}
       <section>
-        <SectionHeader title={isCurrent ? mike ? 'This week' : 'This Week' : `Week of ${thisWeek.label}`} subtitle={isCurrent ? `Week of ${thisWeek.label}` : ''} isMobile={isMobile} />
+        <SectionHeader title={isCurrent ? 'This Week' : `Week of ${thisWeek.label}`} subtitle={isCurrent ? `Week of ${thisWeek.label}` : ''} isMobile={isMobile} />
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 8 : 12 }}>
           <StatCard
             emoji="🏃" label="Miles Run"
@@ -157,14 +154,14 @@ export default function DashboardPage() {
 
       {/* ── Section: Year-to-date totals ── */}
       <section>
-        <SectionHeader title={isCurrent ? `${format(asOf, 'yyyy')} ${mike ? 'year to date' : 'Year to Date'}` : `${format(asOf, 'yyyy')} through ${format(asOf, 'MMM d')}`} isMobile={isMobile} />
+        <SectionHeader title={isCurrent ? `${format(asOf, 'yyyy')} Year to Date` : `${format(asOf, 'yyyy')} through ${format(asOf, 'MMM d')}`} isMobile={isMobile} />
         <div style={{
           display: 'grid',
           gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
           gap: isMobile ? 8 : 12,
         }}>
-          <YTDCard emoji="🏃" label={mike ? 'Miles' : 'Total Miles'} value={ytdMiles.toFixed(0)} unit={distanceUnit} color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile} />
-          <YTDCard emoji="🏃" label={mike ? 'Runs' : 'Total Runs'} value={String(ytdRuns.length)} unit="runs" color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile} />
+          <YTDCard emoji="🏃" label="Total Miles" value={ytdMiles.toFixed(0)} unit={distanceUnit} color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile} />
+          <YTDCard emoji="🏃" label="Total Runs" value={String(ytdRuns.length)} unit="runs" color={ACTIVITY_COLORS.Run.hex} isMobile={isMobile} />
           <YTDCard emoji="🏋️" label="Lifts" value={String(ytdWeights)} unit="sessions" color={ACTIVITY_COLORS.WeightTraining.hex} isMobile={isMobile} />
           <YTDCard emoji="🧘" label="Yoga" value={String(ytdYoga)} unit="sessions" color={ACTIVITY_COLORS.Yoga.hex} isMobile={isMobile} />
           <YTDCard emoji="🎾" label="Tennis" value={String(ytdTennis)} unit="sessions" color={ACTIVITY_COLORS.Tennis.hex} isMobile={isMobile} />
@@ -174,7 +171,7 @@ export default function DashboardPage() {
       {/* ── Section: Miles per week chart ── */}
       <section>
         <SectionHeader
-          title={mike ? 'Miles per week' : 'Miles per Week'}
+          title="Miles per Week"
           subtitle={`${WEEKS_TO_SHOW}-wk avg ${avgMilesPerWeek.toFixed(1)} ${distanceUnit}/wk`}
           isMobile={isMobile}
         />
@@ -194,7 +191,7 @@ export default function DashboardPage() {
 
       {/* ── Section: Activity counts per week ── */}
       <section>
-        <SectionHeader title={mike ? 'Weekly breakdown' : 'Weekly Breakdown'} subtitle={`${WEEKS_TO_SHOW}-week rolling`} isMobile={isMobile} />
+        <SectionHeader title="Weekly Breakdown" subtitle={`${WEEKS_TO_SHOW}-week rolling`} isMobile={isMobile} />
         <ChartCard isMobile={isMobile}>
           <ResponsiveContainer width="100%" height={isMobile ? 180 : 200}>
             <LineChart data={weekStats} margin={{ top: 4, right: 4, left: isMobile ? -28 : -20, bottom: 0 }}>
@@ -214,8 +211,8 @@ export default function DashboardPage() {
 
       {/* ── Section: Week-over-week table ── */}
       <section>
-        <SectionHeader title={mike ? 'Week-over-week log' : 'Week-over-Week Log'} isMobile={isMobile} />
-        <div className="ms-card" style={{
+        <SectionHeader title="Week-over-Week Log" isMobile={isMobile} />
+        <div style={{
           background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--color-border)', overflow: 'auto',
           WebkitOverflowScrolling: 'touch',
@@ -223,7 +220,7 @@ export default function DashboardPage() {
           {isMobile ? (
             <MobileWeekLog isCurrent={isCurrent} weekStats={weekStats} distanceUnit={distanceUnit} />
           ) : (
-            <table className="ms-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
               <thead>
                 <tr style={{ background: 'var(--color-bg)', borderBottom: '1px solid var(--color-border)' }}>
                   {['Week of', 'Miles', 'Runs', 'Weights', 'Yoga', 'Tennis', 'Active Days', 'Total Time'].map((h) => (
@@ -239,7 +236,7 @@ export default function DashboardPage() {
                 {[...weekStats].reverse().map((w, i) => {
                   const isThisWeek = i === 0
                   return (
-                    <tr key={w.weekOf} data-current={isThisWeek} style={{
+                    <tr key={w.weekOf} style={{
                       borderBottom: '1px solid var(--color-border-light)',
                       background: isThisWeek ? 'var(--color-accent-light)' : i % 2 === 0 ? 'var(--color-surface)' : 'var(--color-bg)',
                     }}>
@@ -321,7 +318,7 @@ function MiniStat({ label, value, color }: { label: string; value: string; color
 function SectionHeader({ title, subtitle, isMobile = false }: { title: string; subtitle?: string; isMobile?: boolean }) {
   return (
     <div style={{ marginBottom: isMobile ? 8 : 12 }}>
-      <h2 className="ms-title" style={{
+      <h2 style={{
         fontSize: isMobile ? 'var(--font-size-base)' : 'var(--font-size-md)',
         fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)',
         letterSpacing: '-0.3px', display: 'inline',
@@ -342,12 +339,11 @@ function StatCard({
   emoji: string; label: string; value: string; unit: string
   delta?: number; deltaLabel?: string; color: string; isMobile?: boolean
 }) {
-  const mike = useMikeStyle()
   const up = delta !== undefined && delta > 0
   const down = delta !== undefined && delta < 0
 
   return (
-    <div className="ms-card" style={{
+    <div style={{
       background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
       border: '1px solid var(--color-border)',
       padding: isMobile ? '12px 12px' : '16px 18px',
@@ -358,21 +354,13 @@ function StatCard({
         <span style={{ fontSize: isMobile ? 10 : 11, fontWeight: 600, color: 'var(--color-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-        <span className="ms-value" style={{
+        <span style={{
           fontSize: isMobile ? 22 : 28, fontWeight: 800, color,
           letterSpacing: '-1.5px', lineHeight: 1, fontVariantNumeric: 'tabular-nums',
         }}>{value}</span>
         <span style={{ fontSize: isMobile ? 10 : 12, color: 'var(--color-text-tertiary)', fontWeight: 500 }}>{unit}</span>
       </div>
-      {delta !== undefined && mike && (
-        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', fontWeight: 500, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-          <span className="ms-delta" data-dir={up ? 'up' : down ? 'down' : 'flat'}>
-            {up ? '▲ ' : down ? '▼ ' : ''}{delta === 0 ? 'Same' : Math.abs(delta).toFixed(delta % 1 !== 0 ? 1 : 0)}
-          </span>
-          {deltaLabel}
-        </div>
-      )}
-      {delta !== undefined && !mike && (
+      {delta !== undefined && (
         <div style={{ fontSize: isMobile ? 10 : 11, color: up ? '#10b981' : down ? '#ef4444' : 'var(--color-text-tertiary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 3 }}>
           {up ? '↑' : down ? '↓' : '→'}
           {Math.abs(delta).toFixed(delta % 1 !== 0 ? 1 : 0)} {deltaLabel}
@@ -385,9 +373,6 @@ function StatCard({
 function YTDCard({ emoji, label, value, unit, color, isMobile = false }: {
   emoji: string; label: string; value: string; unit: string; color: string; isMobile?: boolean
 }) {
-  const mike = useMikeStyle()
-  if (mike) return <StatCard emoji={emoji} label={label} value={value} unit={unit} color={color} isMobile={isMobile} />
-
   return (
     <div style={{
       background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
@@ -403,7 +388,7 @@ function YTDCard({ emoji, label, value, unit, color, isMobile = false }: {
 
 function ChartCard({ children, isMobile = false }: { children: React.ReactNode; isMobile?: boolean }) {
   return (
-    <div className="ms-card" style={{
+    <div style={{
       background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)',
       border: '1px solid var(--color-border)',
       padding: isMobile ? '10px 8px 4px' : '16px 16px 8px',

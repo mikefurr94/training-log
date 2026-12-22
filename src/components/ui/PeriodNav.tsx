@@ -30,7 +30,7 @@ export default function PeriodNav({ fullWidth = false }: { fullWidth?: boolean }
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, marginLeft: fullWidth ? 0 : 4 }}>
-      <button onClick={prev} aria-label="Previous period" className="ms-icon-btn" style={arrow}>‹</button>
+      <button onClick={prev} aria-label="Previous period" style={arrow}>‹</button>
       {/* Fixed width so the arrows never move between tabs */}
       <span aria-live="polite" style={{
         width: fullWidth ? undefined : 164, flex: fullWidth ? 1 : undefined,
@@ -48,9 +48,9 @@ export default function PeriodNav({ fullWidth = false }: { fullWidth?: boolean }
         )}
         {label}
       </span>
-      <button onClick={next} aria-label="Next period" className="ms-icon-btn" style={arrow}>›</button>
+      <button onClick={next} aria-label="Next period" style={arrow}>›</button>
       {!isCurrent && (
-        <button className="ms-btn-sm ms-btn-ghost" onClick={goToToday} style={{
+        <button onClick={goToToday} style={{
           height: size, marginLeft: 4, padding: '0 10px', borderRadius: 'var(--radius-sm)',
           border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)',
           fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)',

@@ -41,7 +41,7 @@ export default function AddHabitModal({ onAdd, onCancel }: {
         background: 'var(--color-surface)',
         border: '1px solid var(--color-border)',
         borderRadius: 'var(--radius-lg)',
-        boxShadow: 'var(--ms-shadow, 0 20px 60px rgba(0,0,0,0.15))',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
         padding: 20,
       }}>
         <div style={{
@@ -87,8 +87,6 @@ export default function AddHabitModal({ onAdd, onCancel }: {
             {(['daily', 'weekly'] as const).map((f) => (
               <button
                 key={f}
-                className="ms-choice"
-                data-on={frequency === f}
                 type="button"
                 onClick={() => setFrequency(f)}
                 style={{
@@ -105,13 +103,13 @@ export default function AddHabitModal({ onAdd, onCancel }: {
             ))}
           </div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-            <button type="button" className="ms-btn ms-btn-ghost" onClick={onCancel} style={{
+            <button type="button" onClick={onCancel} style={{
               padding: '6px 14px', borderRadius: 'var(--radius-sm)',
               border: '1px solid var(--color-border)', background: 'var(--color-bg)',
               fontSize: 'var(--font-size-sm)', fontWeight: 600,
               color: 'var(--color-text-secondary)', cursor: 'pointer',
             }}>Cancel</button>
-            <button type="submit" className="ms-btn ms-btn-primary" disabled={!name.trim()} style={{
+            <button type="submit" disabled={!name.trim()} style={{
               padding: '6px 14px', borderRadius: 'var(--radius-sm)',
               border: 'none', background: 'var(--color-accent)',
               fontSize: 'var(--font-size-sm)', fontWeight: 600,

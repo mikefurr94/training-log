@@ -27,7 +27,6 @@ export default function PlannedBadge({ activity, compact = false, onClick, onDra
   return (
     <button
       draggable={draggable}
-      className={`ms-badge ms-badge-planned${type === 'Rest' ? ' ms-badge-rest' : ''}`}
       onClick={onClick}
       title={getPlannedActivityLabel(activity)}
       onDragStart={(e) => {
@@ -39,7 +38,6 @@ export default function PlannedBadge({ activity, compact = false, onClick, onDra
         onDragEnd?.(e)
       }}
       style={{
-        '--c': colors.hex,
         display: 'flex',
         alignItems: 'center',
         gap: compact ? 3 : 4,
@@ -57,7 +55,7 @@ export default function PlannedBadge({ activity, compact = false, onClick, onDra
         userSelect: 'none',
         WebkitUserSelect: 'none',
         WebkitTouchCallout: 'none',
-      } as React.CSSProperties}
+      }}
       onMouseEnter={(e) => {
         if (onClick || draggable) {
           e.currentTarget.style.background = `${colors.hex}14`

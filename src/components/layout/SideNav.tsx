@@ -128,7 +128,6 @@ function AdminPanel({ left, onClose }: { left: number; onClose: () => void }) {
     { key: 'chatEnabled', label: 'AI Chat', description: 'Coach chat interface' },
     { key: 'runPaceEnabled', label: 'Run Pace', description: 'Target pace on planned runs' },
     { key: 'scheduledTimeEnabled', label: 'Scheduled Time', description: 'Time of day on planned activities' },
-    { key: 'mikeStyle', label: 'Mike style', description: 'Turn off for the classic look' },
   ]
 
   return (
@@ -140,37 +139,32 @@ function AdminPanel({ left, onClose }: { left: number; onClose: () => void }) {
       borderRadius: 10,
       padding: '12px 14px',
       width: 220,
-      boxShadow: 'var(--ms-shadow, 0 4px 20px rgba(0,0,0,0.12))',
+      boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--color-text-tertiary)', letterSpacing: '0.6px', textTransform: 'uppercase' }}>
-          Feature flags
+          Feature Flags
         </span>
         <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-tertiary)', padding: 2, lineHeight: 1 }}>✕</button>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {flags.map(({ key, label, description }) => {
-          const on = key === 'mikeStyle' ? featureFlags[key] !== false : !!featureFlags[key]
-          return (
+        {flags.map(({ key, label, description }) => (
           <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <div>
               <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-primary)' }}>{label}</div>
               <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{description}</div>
             </div>
             <button
-              onClick={() => setFeatureFlag(key, !on)}
-              role="switch"
-              aria-checked={on}
-              aria-label={label}
+              onClick={() => setFeatureFlag(key, !featureFlags[key])}
               style={{
                 width: 38, height: 22, borderRadius: 11,
-                background: on ? 'var(--color-accent)' : 'var(--color-border)',
+                background: featureFlags[key] ? 'var(--color-accent)' : 'var(--color-border)',
                 border: 'none', cursor: 'pointer', flexShrink: 0,
                 position: 'relative', transition: 'background 200ms ease',
               }}
             >
               <div style={{
-                position: 'absolute', top: 3, left: on ? 19 : 3,
+                position: 'absolute', top: 3, left: featureFlags[key] ? 19 : 3,
                 width: 16, height: 16, borderRadius: '50%',
                 background: 'white',
                 transition: 'left 200ms ease',
@@ -178,8 +172,7 @@ function AdminPanel({ left, onClose }: { left: number; onClose: () => void }) {
               }} />
             </button>
           </div>
-          )
-        })}
+        ))}
       </div>
     </div>
   )

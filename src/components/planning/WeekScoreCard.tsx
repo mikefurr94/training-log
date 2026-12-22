@@ -22,7 +22,6 @@ export default function WeekScoreCard({ weekStart, completed, partial, missed, t
 
   return (
     <button
-      className={isCurrent ? undefined : 'ms-card'}
       onClick={onClick}
       style={{
         display: 'flex',

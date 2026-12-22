@@ -130,8 +130,6 @@ export default function ActivityPanel() {
 
               {/* Close button */}
               <button
-                className="ms-icon-btn"
-                aria-label="Close"
                 onClick={closePanel}
                 style={{
                   width: 32, height: 32,

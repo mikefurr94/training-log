@@ -105,7 +105,6 @@ export default function HabitDetailPanel() {
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <input
-                  className="ms-bare"
                   value={habit.name}
                   onChange={(e) => updateHabit(habit.id, { name: e.target.value })}
                   onBlur={(e) => { if (!e.target.value.trim()) updateHabit(habit.id, { name: 'Untitled habit' }) }}
@@ -122,7 +121,7 @@ export default function HabitDetailPanel() {
                   {(habit.frequency ?? 'daily') === 'weekly' ? 'Weekly habit' : 'Daily habit'}
                 </div>
               </div>
-              <button className="ms-icon-btn" aria-label="Close" onClick={close} style={{
+              <button onClick={close} style={{
                 width: 32, height: 32, borderRadius: 'var(--radius-sm)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 color: 'var(--color-text-tertiary)', fontSize: 22, flexShrink: 0,
@@ -164,8 +163,6 @@ export default function HabitDetailPanel() {
                       return (
                         <button
                           key={n}
-                          className="ms-choice"
-                          data-on={active}
                           onClick={() => updateHabit(habit.id, { dailyTarget: n })}
                           style={{
                             width: 40, height: 34, borderRadius: 'var(--radius-sm)',
@@ -198,7 +195,7 @@ export default function HabitDetailPanel() {
               </Section>
 
               {/* Weekly Goal */}
-              <Section title="Weekly goal">
+              <Section title="Weekly Goal">
                 <GoalSelector
                   value={habit.weeklyGoal}
                   frequency={habit.frequency ?? 'daily'}
@@ -321,8 +318,6 @@ function FrequencyToggle({ value, onChange }: { value: HabitFrequency; onChange:
       {options.map((opt) => (
         <button
           key={opt.val}
-          className="ms-choice"
-          data-on={value === opt.val}
           onClick={() => onChange(opt.val)}
           style={{
             flex: 1, padding: '8px 12px',

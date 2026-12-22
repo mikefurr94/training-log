@@ -9,7 +9,7 @@ export function scoreWeek(completed: number, total: number): WeekScore {
 }
 
 export const WEEK_SCORE_COLORS: Record<WeekScore, { bg: string; text: string; border: string; dot: string }> = {
-  green:  { bg: 'var(--color-status-completed-bg)', text: 'var(--color-status-completed-text)', border: 'var(--color-status-completed-border)', dot: 'var(--ms-score-green, #22c55e)' },
-  yellow: { bg: 'var(--color-status-partial-bg)', text: 'var(--color-status-partial-text)', border: 'var(--color-status-partial-border)', dot: 'var(--ms-score-yellow, #eab308)' },
-  red:    { bg: 'var(--color-status-missed-bg)', text: 'var(--color-status-missed-text)', border: 'var(--color-status-missed-border)', dot: 'var(--ms-score-red, #ef4444)' },
+  green:  { bg: 'var(--color-status-completed-bg)', text: 'var(--color-status-completed-text)', border: 'var(--color-status-completed-border)', dot: '#22c55e' },
+  yellow: { bg: 'var(--color-status-partial-bg)', text: 'var(--color-status-partial-text)', border: 'var(--color-status-partial-border)', dot: '#eab308' },
+  red:    { bg: 'var(--color-status-missed-bg)', text: 'var(--color-status-missed-text)', border: 'var(--color-status-missed-border)', dot: '#ef4444' },
 }

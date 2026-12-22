@@ -146,7 +146,6 @@ export interface FeatureFlags {
   chatEnabled: boolean
   runPaceEnabled?: boolean
   scheduledTimeEnabled?: boolean
-  mikeStyle?: boolean // on unless explicitly false
 }
 
 // ── Theme ────────────────────────────────────────────────────────────────────

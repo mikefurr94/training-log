@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { useAppStore } from '../../store/useAppStore'
-import { matchActualToPlanned, STATUS_COLORS, getPlannedActivityEmoji, getPlannedActivityLabel, secondsToPaceString, speedToSecondsPerMile } from '../../utils/planningUtils'
-import StatusIcon from '../ui/StatusIcon'
+import { matchActualToPlanned, STATUS_ICONS, STATUS_COLORS, getPlannedActivityEmoji, getPlannedActivityLabel, secondsToPaceString, speedToSecondsPerMile } from '../../utils/planningUtils'
 import { mapStravaType, getActivityColor } from '../../utils/activityColors'
 import type { PlannedActivity } from '../../store/types'
 import type { StravaActivity } from '../../store/types'
@@ -128,7 +127,6 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
             return (
               <div
                 key={result.planned.id}
-                className="ms-plan-row"
                 draggable
                 onDragStart={(e) => {
                   setDraggingId(result.planned.id)
@@ -165,7 +163,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                 </span>
                 {!isFuture && result.status !== 'unplanned' && (
                   <span style={{ fontSize: 10, flexShrink: 0 }}>
-                    <StatusIcon status={result.status} />
+                    {STATUS_ICONS[result.status]}
                   </span>
                 )}
               </div>
@@ -194,9 +192,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                   <button
                     key={activity.id}
                     onClick={() => onSelectActivity(activity.id)}
-                    className="ms-badge"
                     style={{
-                      '--c': colors.hex,
                       display: 'flex',
                       alignItems: 'center',
                       gap: 5,
@@ -208,7 +204,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                       cursor: 'pointer',
                       textAlign: 'left',
                       width: '100%',
-                    } as React.CSSProperties}
+                    }}
                   >
                     <span style={{ fontSize: 11 }}>{colors.emoji}</span>
                     <span style={{
@@ -229,7 +225,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
             </div>
           )}
           {actuals.length === 0 && !isFuture && (
-            <div className="ms-plan-row" style={{
+            <div style={{
               display: 'flex',
               alignItems: 'center',
               gap: 5,
@@ -250,7 +246,6 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
 
   return (
     <div
-      className={isDragOver ? undefined : 'ms-card'}
       style={{
         flex: 1,
         minWidth: 0,
@@ -329,7 +324,6 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
             return (
               <div
                 key={result.planned.id}
-                className="ms-plan-row"
                 draggable
                 title={isFuture ? undefined : result.notes}
                 onDragStart={(e) => {
@@ -370,7 +364,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                 </span>
                 {!isFuture && result.status !== 'unplanned' && (
                   <span style={{ fontSize: 10, flexShrink: 0 }}>
-                    <StatusIcon status={result.status} />
+                    {STATUS_ICONS[result.status]}
                   </span>
                 )}
               </div>
@@ -423,9 +417,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                 key={activity.id}
                 onClick={() => onSelectActivity(activity.id)}
                 title={`${activity.name}${distMi}${pace}`}
-                className="ms-badge"
                 style={{
-                  '--c': colors.hex,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 5,
@@ -437,7 +429,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
                   cursor: 'pointer',
                   textAlign: 'left',
                   width: '100%',
-                } as React.CSSProperties}
+                }}
               >
                 <span style={{ fontSize: 11 }}>{colors.emoji}</span>
                 <span
@@ -462,7 +454,7 @@ export default function WeekReviewCell({ date, planned, actuals, onSelectActivit
             )
           })}
           {actuals.length === 0 && !isFuture && (
-            <div className="ms-plan-row"
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',

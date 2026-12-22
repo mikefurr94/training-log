@@ -15,7 +15,6 @@ export default function KeyDateBadge({ keyDate, onClick }: Props) {
 
   return (
     <button
-      className={isRace ? 'ms-keydate-race' : undefined}
       onClick={onClick}
       style={{
         display: 'inline-flex',
