@@ -6,12 +6,14 @@ interface Props {
   target: number
   onToggle: () => void
   color?: string
+  label: string
+  disabled?: boolean
 }
 
 const PARTICLE_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316']
 const GOLD_COLORS = ['#fbbf24', '#f59e0b', '#fcd34d', '#f97316', '#fb923c', '#fde68a', '#fbbf24', '#fcd34d', '#f59e0b', '#f97316', '#fbbf24', '#fb923c', '#fcd34d', '#f59e0b']
 
-export default function HabitCheckbox({ count, target, onToggle, color = 'var(--color-accent)' }: Props) {
+export default function HabitCheckbox({ count, target, onToggle, color = 'var(--color-accent)', label, disabled = false }: Props) {
   const [showParticles, setShowParticles] = useState(false)
   const [showGoldBurst, setShowGoldBurst] = useState(false)
 
@@ -34,15 +36,22 @@ export default function HabitCheckbox({ count, target, onToggle, color = 'var(--
 
   return (
     <button
+      type="button"
+      className="habit-check"
       onClick={handleClick}
+      disabled={disabled}
+      aria-label={label}
+      aria-pressed={isDone}
       style={{
         position: 'relative',
-        width: 28,
-        height: 28,
+        width: 36,
+        height: 36,
+        flexShrink: 0,
         borderRadius: '50%',
         border: 'none',
         background: 'none',
-        cursor: 'pointer',
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.35 : 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -168,14 +177,13 @@ export default function HabitCheckbox({ count, target, onToggle, color = 'var(--
         ) : (
           <motion.div
             key="unchecked"
+            className="habit-ring"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
             transition={{ duration: 0.15 }}
             style={{
               width: 24, height: 24, borderRadius: '50%',
-              border: '2px solid var(--color-border)',
-              background: 'transparent',
             }}
           />
         )}

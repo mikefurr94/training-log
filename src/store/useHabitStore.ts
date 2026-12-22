@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { format } from 'date-fns'
 import type { HabitDefinition, HabitCounts, HabitView } from './habitTypes'
 
 const DEFAULT_HABITS: HabitDefinition[] = [
@@ -19,6 +20,7 @@ interface HabitStore {
   habits: HabitDefinition[]
   habitCounts: HabitCounts
   habitView: HabitView
+  habitAnchor: string // 'YYYY-MM-DD', any day in the week being shown
   selectedHabitId: string | null
 
   toggleHabitCompletion: (date: string, habitId: string, target: number) => void
@@ -27,6 +29,7 @@ interface HabitStore {
   removeHabit: (id: string) => void
   reorderHabits: (habits: HabitDefinition[]) => void
   setHabitView: (view: HabitView) => void
+  setHabitAnchor: (date: Date) => void
   setSelectedHabitId: (id: string | null) => void
   updateHabit: (id: string, updates: Partial<HabitDefinition>) => void
   moveHabit: (id: string, direction: 'up' | 'down') => void
@@ -42,6 +45,7 @@ export const useHabitStore = create<HabitStore>()(
       habits: DEFAULT_HABITS,
       habitCounts: {} as HabitCounts,
       habitView: 'week' as HabitView,
+      habitAnchor: format(new Date(), 'yyyy-MM-dd'),
       selectedHabitId: null,
 
       toggleHabitCompletion: (date, habitId, target) =>
@@ -67,6 +71,8 @@ export const useHabitStore = create<HabitStore>()(
       reorderHabits: (habits) => set({ habits }),
 
       setHabitView: (view) => set({ habitView: view }),
+
+      setHabitAnchor: (date) => set({ habitAnchor: format(date, 'yyyy-MM-dd') }),
 
       setSelectedHabitId: (id) => set({ selectedHabitId: id }),
 

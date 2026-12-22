@@ -27,6 +27,21 @@ export function calculateStreak(
   return { current, longest }
 }
 
+/** Current streak in days (or weeks, for weekly habits). An unfinished today doesn't break it. */
+export function currentStreak(habit: HabitDefinition, counts: HabitCounts, today = new Date()): number {
+  const target = habit.dailyTarget ?? 1
+  const done = (d: Date) => (counts[format(d, 'yyyy-MM-dd')]?.[habit.id] ?? 0) >= target
+  const weekly = habit.frequency === 'weekly'
+  const back = (n: number) =>
+    weekly ? subWeeks(startOfWeek(today, { weekStartsOn: 1 }), n) : subDays(today, n)
+
+  let streak = 0
+  for (let i = done(back(0)) ? 0 : 1; done(back(i)); i++) streak++
+  return streak
+}
+
+export const habitColor = (habit: HabitDefinition) => habit.color ?? 'var(--color-accent)'
+
 export function weeklyCompletionRate(
   habit: HabitDefinition,
   counts: HabitCounts,

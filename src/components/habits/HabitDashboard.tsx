@@ -42,7 +42,7 @@ export default function HabitDashboard() {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', gap: isMobile ? 16 : 24,
-      maxWidth: 1000, margin: '0 auto', width: '100%',
+      width: '100%',
     }}>
       {/* Weekly completion rates chart */}
       <section>
