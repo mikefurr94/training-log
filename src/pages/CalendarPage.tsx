@@ -9,6 +9,7 @@ import KeyDateModal from '../components/planning/KeyDateModal'
 import DashboardPage from './DashboardPage'
 import WeekReviewPage from './WeekReviewPage'
 import RacePredictorPage from './RacePredictorPage'
+import HabitsPage from './HabitsPage'
 import CoachPage from './CoachPage'
 import { useAppStore } from '../store/useAppStore'
 import { useActivities } from '../hooks/useActivities'
@@ -132,6 +133,8 @@ export default function CalendarPage() {
                   <RacePredictorPage />
                 </div>
               )}
+
+              {isTraining && appMode === 'habits' && <HabitsPage />}
 
               {/* Coach */}
               {activeApp === 'coach' && (

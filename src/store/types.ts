@@ -152,7 +152,7 @@ export type ThemeMode = 'light' | 'dark'
 
 // ── App Mode ────────────────────────────────────────────────────────────────
 
-export type AppMode = 'calendar' | 'grid' | 'dashboard' | 'review' | 'predictor'
+export type AppMode = 'calendar' | 'grid' | 'dashboard' | 'review' | 'predictor' | 'habits'
 
 export type ActiveApp = 'training' | 'coach'
 

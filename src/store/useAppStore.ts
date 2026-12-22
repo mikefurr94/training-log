@@ -454,6 +454,10 @@ export const useAppStore = create<AppStore>()(
         if (state?.theme) {
           document.documentElement.setAttribute('data-theme', state.theme)
         }
+        // Race predictor is hidden
+        if (state && (state as any).appMode === 'predictor') {
+          state.appMode = 'calendar'
+        }
         // Migrate: 'planner' mode was removed, fall back to 'calendar'
         if (state && (state as any).appMode === 'planner') {
           state.appMode = 'calendar'
