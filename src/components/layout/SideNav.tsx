@@ -6,7 +6,7 @@ import { useGoogleCalendar } from '../../hooks/useGoogleCalendar'
 import type { AppMode, FeatureFlags } from '../../store/types'
 
 const SIDEBAR_WIDTH = 256
-const SIDEBAR_COLLAPSED_WIDTH = 64
+const SIDEBAR_COLLAPSED_WIDTH = 52
 
 export default function SideNav() {
   const isMobile = useIsMobile()
@@ -230,7 +230,8 @@ function DesktopSidebar() {
       className="sidebar-item"
       onClick={() => setSidebarCollapsed(!collapsed)}
       aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      data-tip={collapsed ? 'Expand sidebar' : undefined}
+      title={collapsed ? undefined : 'Collapse sidebar'}
       aria-expanded={!collapsed}
       style={{ width: 32, height: 32, padding: 0, justifyContent: 'center', flexShrink: 0 }}
     >
@@ -258,9 +259,11 @@ function DesktopSidebar() {
             className="sidebar-item sidebar-item-main"
             aria-current={appMode === mode ? 'page' : undefined}
             onClick={() => setAppMode(mode)}
+            aria-label={label}
+            data-tip={collapsed ? label : undefined}
           >
             <Icon color="currentColor" />
-            <span>{label}</span>
+            {!collapsed && <span>{label}</span>}
           </button>
         ))}
       </div>
@@ -316,7 +319,8 @@ function SidebarAction({ label, title = label, icon, collapsed, active = false, 
   onClick: () => void
 }) {
   return (
-    <button className="sidebar-item" data-active={active} onClick={onClick} title={title} aria-label={title}>
+    <button className="sidebar-item" data-active={active} onClick={onClick} aria-label={title}
+      data-tip={collapsed ? label : undefined} title={collapsed ? undefined : title}>
       <span className="sidebar-icon">
         {icon}
         {connected && <span className="sidebar-dot" />}

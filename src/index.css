@@ -462,6 +462,11 @@ html {
   font-weight: var(--font-weight-semibold);
 }
 
+/* Collapsed: icons only, with the name on hover */
+.sidebar[data-collapsed='true'] {
+  overflow: visible; /* lets the names show outside the panel */
+}
+
 .sidebar[data-collapsed='true'] .sidebar-top {
   justify-content: center;
   padding: 0;
@@ -472,13 +477,33 @@ html {
 }
 
 .sidebar[data-collapsed='true'] .sidebar-item {
+  position: relative;
   justify-content: center;
   padding: 0;
 }
 
-.sidebar[data-collapsed='true'] .sidebar-item-main {
-  flex-direction: column;
-  gap: 4px;
-  height: 50px;
-  font-size: 9px;
+.sidebar-item[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.sidebar-item[data-tip]:hover::after,
+.sidebar-item[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
 }
