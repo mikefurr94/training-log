@@ -139,8 +139,10 @@ export default function HabitCheckbox({ count, target, onToggle, color = 'var(--
                 <motion.path
                   d="M3 7L6 10L11 4"
                   stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
+                  // Draw the tick by sliding the dash; animating pathLength fails type-checking
+                  pathLength={1} strokeDasharray={1}
+                  initial={{ strokeDashoffset: 1 }}
+                  animate={{ strokeDashoffset: 0 }}
                   transition={{ duration: 0.25, delay: 0.1 }}
                 />
               </motion.svg>
