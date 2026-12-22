@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useGoogleCalendar } from '../../hooks/useGoogleCalendar'
+import { canUseShortcut } from '../../utils/shortcuts'
 import type { AppMode, FeatureFlags } from '../../store/types'
 
 const SIDEBAR_WIDTH = 256
@@ -220,6 +221,19 @@ function DesktopSidebar() {
   const collapsed = isNarrow || sidebarCollapsed
   const width = collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
 
+  // 1–5 open the tabs, [ collapses or expands the panel
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const item = NAV_ITEMS.find((_, i) => e.key === String(i + 1))
+      const toggle = e.key === '[' && !isNarrow
+      if ((!item && !toggle) || !canUseShortcut(e)) return
+      if (item) setAppMode(item.mode)
+      else setSidebarCollapsed(!sidebarCollapsed)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isNarrow, sidebarCollapsed, setAppMode, setSidebarCollapsed])
+
   function handleGcal() {
     if (!gcalConnected) connectGcal()
     else if (confirm('Disconnect Google Calendar?')) disconnectGcal()
@@ -230,12 +244,11 @@ function DesktopSidebar() {
       className="sidebar-item"
       onClick={() => setSidebarCollapsed(!collapsed)}
       aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      data-tip={collapsed ? 'Expand sidebar' : undefined}
-      title={collapsed ? undefined : 'Collapse sidebar'}
       aria-expanded={!collapsed}
       style={{ width: 32, height: 32, padding: 0, justifyContent: 'center', flexShrink: 0 }}
     >
       <IconSidebar />
+      <Tip label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} shortcut="[" />
     </button>
   )
 
@@ -253,17 +266,16 @@ function DesktopSidebar() {
       </div>
 
       <div className="sidebar-group">
-        {NAV_ITEMS.map(({ mode, label, Icon }) => (
+        {NAV_ITEMS.map(({ mode, label, Icon }, i) => (
           <button
             key={mode}
             className="sidebar-item sidebar-item-main"
             aria-current={appMode === mode ? 'page' : undefined}
             onClick={() => setAppMode(mode)}
             aria-label={label}
-            data-tip={collapsed ? label : undefined}
           >
             <Icon color="currentColor" />
-            {!collapsed && <span>{label}</span>}
+            {collapsed ? <Tip label={label} shortcut={String(i + 1)} /> : <span>{label}</span>}
           </button>
         ))}
       </div>
@@ -309,6 +321,16 @@ function DesktopSidebar() {
   )
 }
 
+/** Name (and shortcut key, if there is one) shown beside a sidebar button on hover. */
+function Tip({ label, shortcut }: { label: string; shortcut?: string }) {
+  return (
+    <span className="sidebar-tip" aria-hidden>
+      {label}
+      {shortcut && <kbd>{shortcut}</kbd>}
+    </span>
+  )
+}
+
 function SidebarAction({ label, title = label, icon, collapsed, active = false, connected = false, onClick }: {
   label: string
   title?: string
@@ -319,13 +341,12 @@ function SidebarAction({ label, title = label, icon, collapsed, active = false, 
   onClick: () => void
 }) {
   return (
-    <button className="sidebar-item" data-active={active} onClick={onClick} aria-label={title}
-      data-tip={collapsed ? label : undefined} title={collapsed ? undefined : title}>
+    <button className="sidebar-item" data-active={active} onClick={onClick} aria-label={title} title={collapsed ? undefined : title}>
       <span className="sidebar-icon">
         {icon}
         {connected && <span className="sidebar-dot" />}
       </span>
-      {!collapsed && <span className="sidebar-label">{label}</span>}
+      {collapsed ? <Tip label={label} /> : <span className="sidebar-label">{label}</span>}
     </button>
   )
 }

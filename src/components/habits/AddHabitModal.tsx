@@ -33,7 +33,7 @@ export default function AddHabitModal({ onAdd, onCancel }: {
         }}
       />
       {/* Modal */}
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-label="New habit" style={{
         position: 'fixed', top: '50%', left: '50%',
         transform: 'translate(-50%, -50%)',
         zIndex: 201,

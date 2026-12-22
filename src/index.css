@@ -367,7 +367,6 @@ html {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden auto;
   padding-bottom: 12px;
   background: var(--color-sidebar);
   border-right: 1px solid var(--color-border);
@@ -392,6 +391,7 @@ html {
 }
 
 .sidebar-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -463,10 +463,6 @@ html {
 }
 
 /* Collapsed: icons only, with the name on hover */
-.sidebar[data-collapsed='true'] {
-  overflow: visible; /* lets the names show outside the panel */
-}
-
 .sidebar[data-collapsed='true'] .sidebar-top {
   justify-content: center;
   padding: 0;
@@ -477,32 +473,65 @@ html {
 }
 
 .sidebar[data-collapsed='true'] .sidebar-item {
-  position: relative;
   justify-content: center;
   padding: 0;
 }
 
-.sidebar-item[data-tip]::after {
-  content: attr(data-tip);
+/* Dark in both themes */
+.sidebar-tip {
   position: absolute;
-  left: calc(100% + 10px);
+  left: calc(100% + 12px);
   top: 50%;
-  transform: translate(-4px, -50%);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--color-text-primary);
-  color: var(--color-bg);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border: 1px solid #3a3d47;
+  border-radius: var(--radius-md);
+  background: #22252c;
+  color: #ffffff;
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  box-shadow: var(--shadow-md);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform: translate(-4px, -50%);
   transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
-.sidebar-item[data-tip]:hover::after,
-.sidebar-item[data-tip]:focus-visible::after {
+/* Arrow pointing back at the icon */
+.sidebar-tip::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: 1px solid #3a3d47;
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 2px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.sidebar-tip kbd {
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #000000;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 16px;
+  text-align: center;
+}
+
+.sidebar-item:hover > .sidebar-tip,
+.sidebar-item:focus-visible > .sidebar-tip {
   opacity: 1;
   visibility: visible;
   transform: translate(0, -50%);

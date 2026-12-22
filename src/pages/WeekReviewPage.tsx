@@ -311,7 +311,7 @@ function ExportModal({ days, weekLabel, onClose, isMobile }: { days: DayData[]; 
   )
 
   return (
-    <div onClick={onClose} style={{
+    <div role="dialog" aria-modal="true" aria-label="Week summary" onClick={onClose} style={{
       position: 'fixed', inset: 0, zIndex: 100,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(2px)',

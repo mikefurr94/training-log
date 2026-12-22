@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useAppStore } from '../../store/useAppStore'
-import { useHabitStore } from '../../store/useHabitStore'
 import { usePeriod } from '../../hooks/usePeriod'
+import { canUseShortcut } from '../../utils/shortcuts'
 
 /** The one period switcher, shown in the same place on every tab. */
 export default function PeriodNav({ fullWidth = false }: { fullWidth?: boolean }) {
@@ -12,11 +12,7 @@ export default function PeriodNav({ fullWidth = false }: { fullWidth?: boolean }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return
-      if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return
-      const s = useAppStore.getState()
-      if (s.isPanelOpen || s.isPlannedPanelOpen || s.editingKeyDate || s.editingKeyDateDefault) return
-      if (useHabitStore.getState().selectedHabitId) return
+      if (!canUseShortcut(e)) return
       if (e.key === 'ArrowLeft') prev()
       else next()
     }
