@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { HabitDefinition, HabitCounts, HabitView, ThemeMode } from './habitTypes'
+import type { HabitDefinition, HabitCounts, HabitView } from './habitTypes'
 
 const DEFAULT_HABITS: HabitDefinition[] = [
   { id: 'journal',    name: 'Journaling',    emoji: '📓', order: 0 },
@@ -11,11 +11,9 @@ const DEFAULT_HABITS: HabitDefinition[] = [
 ]
 
 interface HabitStore {
-  // ── Identity ──────────────────────────────────────────────────────────────
-  // Reuses the existing Supabase tables, which are keyed on the Strava athlete id.
-  // Seeded from VITE_ATHLETE_ID if set, otherwise entered once via the login gate.
-  athleteId: number | null
-  setAthleteId: (id: number | null) => void
+  // Whose data is cached here, so one account never uploads another's habits
+  ownerId: string | null
+  claim: (userId: string) => void
 
   // ── Habits ──────────────────────────────────────────────────────────────
   habits: HabitDefinition[]
@@ -32,23 +30,14 @@ interface HabitStore {
   setSelectedHabitId: (id: string | null) => void
   updateHabit: (id: string, updates: Partial<HabitDefinition>) => void
   moveHabit: (id: string, direction: 'up' | 'down') => void
-
-  // ── Theme ──────────────────────────────────────────────────────────────────
-  theme: ThemeMode
-  toggleTheme: () => void
 }
-
-const envAthleteId = (() => {
-  const raw = import.meta.env.VITE_ATHLETE_ID as string | undefined
-  const n = raw ? Number(raw) : NaN
-  return Number.isFinite(n) && n > 0 ? n : null
-})()
 
 export const useHabitStore = create<HabitStore>()(
   persist(
     (set) => ({
-      athleteId: envAthleteId,
-      setAthleteId: (id) => set({ athleteId: id }),
+      ownerId: null,
+      claim: (userId) =>
+        set((s) => (s.ownerId === userId ? s : { ownerId: userId, habits: DEFAULT_HABITS, habitCounts: {} })),
 
       habits: DEFAULT_HABITS,
       habitCounts: {} as HabitCounts,
@@ -110,23 +99,14 @@ export const useHabitStore = create<HabitStore>()(
             }),
           }
         }),
-
-      theme: 'light' as ThemeMode,
-      toggleTheme: () =>
-        set((s) => {
-          const newTheme = s.theme === 'light' ? 'dark' : 'light'
-          document.documentElement.setAttribute('data-theme', newTheme)
-          return { theme: newTheme }
-        }),
     }),
     {
       name: 'training-log-habits',
       partialize: (state) => ({
-        athleteId: state.athleteId,
+        ownerId: state.ownerId,
         habits: state.habits,
         habitCounts: state.habitCounts,
         habitView: state.habitView,
-        theme: state.theme,
       }),
     }
   )

@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
-import Picker from '@emoji-mart/react'
-import data from '@emoji-mart/data'
+
+const EMOJIS = [
+  '📓', '🧘', '🤸', '💊', '🥤', '💧', '🛌', '📚', '🏃', '🏋️', '🚶', '🚴',
+  '🥗', '🍎', '🦷', '🧴', '☀️', '🌙', '📵', '🚭', '🎸', '✍️', '🧹', '✅',
+]
 
 interface Props {
   emoji: string
@@ -16,21 +19,15 @@ export default function EmojiPickerPopover({ emoji, onChange, size = 40, pickerS
   useEffect(() => {
     if (!open) return
     const handler = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        setOpen(false)
-      }
+      if (!containerRef.current?.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [open])
 
-  const pickerStyle: React.CSSProperties = {
-    position: 'absolute',
-    left: 0,
-    zIndex: 1000,
-    ...(pickerSide === 'top'
-      ? { bottom: size + 4 }
-      : { top: size + 4 }),
+  const pick = (value: string) => {
+    onChange(value)
+    setOpen(false)
   }
 
   return (
@@ -40,32 +37,35 @@ export default function EmojiPickerPopover({ emoji, onChange, size = 40, pickerS
         onClick={() => setOpen((v) => !v)}
         title="Change emoji"
         style={{
-          width: size,
-          height: size,
-          borderRadius: 'var(--radius-md)',
+          width: size, height: size, borderRadius: 'var(--radius-md)',
           background: open ? 'var(--color-border)' : 'var(--color-bg)',
           border: '1px solid var(--color-border)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: Math.round(size * 0.55),
-          cursor: 'pointer',
-          transition: 'background 0.12s',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: Math.round(size * 0.55), cursor: 'pointer',
         }}
       >
         {emoji}
       </button>
       {open && (
-        <div style={pickerStyle}>
-          <Picker
-            data={data}
-            onEmojiSelect={(e: { native: string }) => {
-              onChange(e.native)
-              setOpen(false)
+        <div style={{
+          position: 'absolute', left: 0, zIndex: 1000, width: 236, padding: 8,
+          display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 2,
+          background: 'var(--color-surface-elevated)', border: '1px solid var(--color-border)',
+          borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)',
+          ...(pickerSide === 'top' ? { bottom: size + 4 } : { top: size + 4 }),
+        }}>
+          {EMOJIS.map((e) => (
+            <button key={e} type="button" onClick={() => pick(e)} style={{ fontSize: 20, padding: 4 }}>{e}</button>
+          ))}
+          <input
+            aria-label="Custom emoji"
+            placeholder="Or type any emoji"
+            onChange={(e) => { const v = e.target.value.trim(); if (v) pick(v) }}
+            style={{
+              gridColumn: '1 / -1', marginTop: 4, padding: '6px 8px',
+              border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)',
+              background: 'var(--color-bg)', color: 'var(--color-text-primary)',
             }}
-            theme="auto"
-            previewPosition="none"
-            skinTonePosition="none"
           />
         </div>
       )}

@@ -28,6 +28,10 @@ export default defineConfig({
         target: 'http://localhost:3001',
         changeOrigin: true,
       },
+      '/api/habits': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
       '/api/activities': {
         target: 'http://localhost:3001',
         changeOrigin: true,

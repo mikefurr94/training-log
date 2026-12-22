@@ -44,6 +44,7 @@ mount('/api/plan', '../api/plan.js')
 mount('/api/reflection', '../api/reflection.js')
 mount('/api/coach-plan', '../api/coach-plan.js')
 mount('/api/race-goals', '../api/race-goals.js')
+mount('/api/habits', '../api/habits.js')
 mount('/api/activities', '../api/activities.js')
 mount('/api/google-calendar', '../api/google-calendar.js')
 

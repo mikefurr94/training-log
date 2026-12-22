@@ -1,3 +1,4 @@
+import { useHabitSync } from '../hooks/useHabitSync'
 import { useHabitStore } from '../store/useHabitStore'
 import type { HabitView } from '../store/habitTypes'
 import HabitWeekView from '../components/habits/HabitWeekView'
@@ -14,6 +15,12 @@ const VIEWS: { key: HabitView; label: string }[] = [
 export default function HabitsPage() {
   const view = useHabitStore((s) => s.habitView)
   const setView = useHabitStore((s) => s.setHabitView)
+
+  const ready = useHabitSync()
+
+  if (!ready) {
+    return <div style={{ padding: 24, textAlign: 'center', color: 'var(--color-text-tertiary)' }}>Loading habits…</div>
+  }
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>

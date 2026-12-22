@@ -22,5 +22,3 @@ export type HabitCompletions = Record<string, string[]>
 export type HabitCounts = Record<string, Record<string, number>>
 
 export type HabitView = 'week' | 'grid' | 'dashboard'
-
-export type ThemeMode = 'light' | 'dark'
