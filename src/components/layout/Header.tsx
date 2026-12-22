@@ -140,7 +140,7 @@ function DesktopHeader() {
       {isHabitsMode && <HabitViewToggle />}
 
       {showFilters && (
-        <div style={{ flexShrink: 1, minWidth: 0, overflow: 'hidden' }}>
+        <div style={{ flexShrink: 1, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
           <ActivityFilters />
         </div>
       )}
