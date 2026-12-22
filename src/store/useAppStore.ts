@@ -109,6 +109,9 @@ export const useAppStore = create<AppStore>()(
         set({ anchorDate: format(new Date(), 'yyyy-MM-dd') })
       },
 
+      sidebarCollapsed: false,
+      setSidebarCollapsed: (collapsed: boolean) => set({ sidebarCollapsed: collapsed }),
+
       reviewScope: 'week' as ReviewScope,
       setReviewScope: (scope: ReviewScope) => set({ reviewScope: scope }),
 
@@ -441,6 +444,7 @@ export const useAppStore = create<AppStore>()(
         weekOverrides: state.weekOverrides,
         keyDates: state.keyDates,
         theme: state.theme,
+        sidebarCollapsed: state.sidebarCollapsed,
         googleCalendarConnected: state.googleCalendarConnected,
         featureFlags: state.featureFlags,
       }),

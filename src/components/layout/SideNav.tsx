@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useGoogleCalendar } from '../../hooks/useGoogleCalendar'
 import type { AppMode, FeatureFlags } from '../../store/types'
 
-export const SIDEBAR_WIDTH = 64
+const SIDEBAR_WIDTH = 256
+const SIDEBAR_COLLAPSED_WIDTH = 64
 
 export default function SideNav() {
   const isMobile = useIsMobile()
@@ -107,9 +108,18 @@ function IconAdmin({ color }: { color: string }) {
   )
 }
 
+function IconSidebar() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <line x1="9" y1="4" x2="9" y2="20" />
+    </svg>
+  )
+}
+
 // ── Admin Panel ───────────────────────────────────────────────────────────────
 
-function AdminPanel({ onClose }: { onClose: () => void }) {
+function AdminPanel({ left, onClose }: { left: number; onClose: () => void }) {
   const featureFlags = useAppStore((s) => s.featureFlags)
   const setFeatureFlag = useAppStore((s) => s.setFeatureFlag)
 
@@ -122,7 +132,7 @@ function AdminPanel({ onClose }: { onClose: () => void }) {
   return (
     <div style={{
       position: 'fixed',
-      left: SIDEBAR_WIDTH + 8, bottom: 12, zIndex: 100,
+      left, bottom: 12, zIndex: 100,
       background: 'var(--color-surface)',
       border: '1px solid var(--color-border)',
       borderRadius: 10,
@@ -181,6 +191,20 @@ const NAV_ITEMS: { mode: AppMode; label: string; Icon: React.FC<{ color: string 
 
 // ── Desktop sidebar ───────────────────────────────────────────────────────────
 
+/** Below this width the pages need the room, so the sidebar stays a slim rail. */
+const NARROW_QUERY = '(max-width: 1099px)'
+
+function useIsNarrow() {
+  const [isNarrow, setIsNarrow] = useState(() => window.matchMedia(NARROW_QUERY).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_QUERY)
+    const update = () => setIsNarrow(mq.matches)
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return isNarrow
+}
+
 function DesktopSidebar() {
   const navigate = useNavigate()
   const appMode = useAppStore((s) => s.appMode)
@@ -188,163 +212,116 @@ function DesktopSidebar() {
   const user = useAppStore((s) => s.user)
   const theme = useAppStore((s) => s.theme)
   const toggleTheme = useAppStore((s) => s.toggleTheme)
+  const sidebarCollapsed = useAppStore((s) => s.sidebarCollapsed)
+  const setSidebarCollapsed = useAppStore((s) => s.setSidebarCollapsed)
   const { connected: gcalConnected, connect: connectGcal, disconnect: disconnectGcal } = useGoogleCalendar()
-  const [hoveredMode, setHoveredMode] = useState<AppMode | null>(null)
-  const [themeHovered, setThemeHovered] = useState(false)
-  const [gcalHovered, setGcalHovered] = useState(false)
-  const [avatarHovered, setAvatarHovered] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
-  const [adminHovered, setAdminHovered] = useState(false)
+  const isNarrow = useIsNarrow()
+  const collapsed = isNarrow || sidebarCollapsed
+  const width = collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
+
+  function handleGcal() {
+    if (!gcalConnected) connectGcal()
+    else if (confirm('Disconnect Google Calendar?')) disconnectGcal()
+  }
+
+  const collapseButton = !isNarrow && (
+    <button
+      className="sidebar-item"
+      onClick={() => setSidebarCollapsed(!collapsed)}
+      aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      aria-expanded={!collapsed}
+      style={{ width: 32, height: 32, padding: 0, justifyContent: 'center', flexShrink: 0 }}
+    >
+      <IconSidebar />
+    </button>
+  )
 
   return (
-    <nav style={{
-      width: SIDEBAR_WIDTH,
-      flexShrink: 0,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      background: 'var(--color-surface)',
-      borderRight: '1px solid var(--color-border)',
-      paddingTop: 12,
-      paddingBottom: 12,
-      gap: 2,
-      zIndex: 11,
-    }}>
-      {NAV_ITEMS.map(({ mode, label, Icon }) => {
-        const active = appMode === mode
-        const hovered = hoveredMode === mode
-        const iconColor = active
-          ? 'var(--color-accent)'
-          : hovered
-            ? 'var(--color-text-primary)'
-            : 'var(--color-text-tertiary)'
+    <nav className="sidebar" data-collapsed={collapsed} style={{ width }}>
+      {/* Same height as the page header, so the two line up */}
+      <div className="sidebar-top">
+        {!collapsed && (
+          <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--font-size-md)', fontWeight: 'var(--font-weight-bold)', letterSpacing: '-0.3px' }}>
+            <span aria-hidden style={{ fontSize: 18 }}>🏃</span>
+            Training
+          </span>
+        )}
+        {collapsed && isNarrow ? <span aria-hidden style={{ fontSize: 18 }}>🏃</span> : collapseButton}
+      </div>
 
-        return (
+      <div className="sidebar-group">
+        {NAV_ITEMS.map(({ mode, label, Icon }) => (
           <button
             key={mode}
+            className="sidebar-item sidebar-item-main"
+            aria-current={appMode === mode ? 'page' : undefined}
             onClick={() => setAppMode(mode)}
-            onMouseEnter={() => setHoveredMode(mode)}
-            onMouseLeave={() => setHoveredMode(null)}
-            title={label}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 4,
-              width: SIDEBAR_WIDTH - 12,
-              padding: '9px 4px',
-              borderRadius: 8,
-              border: 'none',
-              cursor: 'pointer',
-              background: active
-                ? 'var(--color-accent-light)'
-                : hovered
-                  ? 'var(--color-border-light, rgba(0,0,0,0.06))'
-                  : 'transparent',
-              transition: 'background 150ms ease',
-            }}
           >
-            <Icon color={iconColor} />
-            <span style={{
-              fontSize: 9,
-              fontWeight: active ? 700 : 500,
-              color: iconColor,
-              letterSpacing: '0.1px',
-              lineHeight: 1.2,
-              transition: 'color 150ms ease',
-            }}>{label}</span>
+            <Icon color="currentColor" />
+            <span>{label}</span>
           </button>
-        )
-      })}
+        ))}
+      </div>
 
       <div style={{ flex: 1 }} />
 
-      {adminOpen && <AdminPanel onClose={() => setAdminOpen(false)} />}
+      {adminOpen && <AdminPanel left={width + 8} onClose={() => setAdminOpen(false)} />}
 
-      <button
-        onClick={() => setAdminOpen((v) => !v)}
-        onMouseEnter={() => setAdminHovered(true)}
-        onMouseLeave={() => setAdminHovered(false)}
-        title="Feature flags"
-        style={{
-          width: 36, height: 36, borderRadius: 8,
-          color: adminOpen ? 'var(--color-accent)' : adminHovered ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-          background: adminOpen ? 'var(--color-accent-light)' : adminHovered ? 'var(--color-border-light, rgba(0,0,0,0.06))' : 'transparent',
-          border: 'none', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'background 150ms ease, color 150ms ease',
-        }}
-      >
-        <IconAdmin color={adminOpen ? 'var(--color-accent)' : adminHovered ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)'} />
-      </button>
-
-      <button
-        onClick={toggleTheme}
-        onMouseEnter={() => setThemeHovered(true)}
-        onMouseLeave={() => setThemeHovered(false)}
-        title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        style={{
-          width: 36, height: 36, borderRadius: 8,
-          color: themeHovered ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-          background: themeHovered ? 'var(--color-border-light, rgba(0,0,0,0.06))' : 'transparent',
-          border: 'none', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'background 150ms ease, color 150ms ease',
-        }}
-      >
-        <IconTheme isDark={theme === 'light'} />
-      </button>
-
-      <button
-        onClick={() => {
-          if (gcalConnected) {
-            if (confirm('Disconnect Google Calendar?')) disconnectGcal()
-          } else {
-            connectGcal()
-          }
-        }}
-        onMouseEnter={() => setGcalHovered(true)}
-        onMouseLeave={() => setGcalHovered(false)}
-        title={gcalConnected ? 'Google Calendar connected — click to disconnect' : 'Connect Google Calendar'}
-        style={{
-          width: 36, height: 36, borderRadius: 8,
-          color: gcalConnected ? 'var(--color-accent)' : gcalHovered ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)',
-          background: gcalHovered ? 'var(--color-border-light, rgba(0,0,0,0.06))' : 'transparent',
-          border: 'none', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'background 150ms ease, color 150ms ease',
-          position: 'relative',
-        }}
-      >
-        <IconCalendarSync color={gcalConnected ? 'var(--color-accent)' : gcalHovered ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)'} />
-        {gcalConnected && (
-          <div style={{
-            position: 'absolute', bottom: 4, right: 4,
-            width: 6, height: 6, borderRadius: '50%',
-            background: '#22c55e',
-            border: '1.5px solid var(--color-surface)',
-          }} />
+      <div className="sidebar-group">
+        <SidebarAction
+          label={gcalConnected ? 'Google Calendar' : 'Connect Google Calendar'}
+          title={gcalConnected ? 'Google Calendar connected. Click to disconnect' : 'Connect Google Calendar'}
+          collapsed={collapsed}
+          onClick={handleGcal}
+          icon={<IconCalendarSync color="currentColor" />}
+          connected={gcalConnected}
+        />
+        <SidebarAction
+          label="Feature flags"
+          collapsed={collapsed}
+          active={adminOpen}
+          onClick={() => setAdminOpen((v) => !v)}
+          icon={<IconAdmin color="currentColor" />}
+        />
+        <SidebarAction
+          label={theme === 'light' ? 'Dark mode' : 'Light mode'}
+          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          collapsed={collapsed}
+          onClick={toggleTheme}
+          icon={<IconTheme isDark={theme === 'dark'} />}
+        />
+        {user && (
+          <SidebarAction
+            label={user.username}
+            title={`${user.username}: settings`}
+            collapsed={collapsed}
+            onClick={() => navigate('/settings')}
+            icon={<span className="sidebar-avatar">{user.username[0]?.toUpperCase()}</span>}
+          />
         )}
-      </button>
-
-      {user && (
-        <button
-          title={`${user.username} — Settings`}
-          onClick={() => navigate('/settings')}
-          onMouseEnter={() => setAvatarHovered(true)}
-          onMouseLeave={() => setAvatarHovered(false)}
-          style={{
-            width: 32, height: 32, borderRadius: '50%', overflow: 'hidden',
-            border: `2px solid ${avatarHovered ? 'var(--color-accent)' : 'var(--color-border)'}`,
-            cursor: 'pointer', padding: 0, marginTop: 4,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--color-accent-light)',
-            transition: 'border-color 150ms ease',
-          }}
-        >
-          <span style={{ fontSize: 14, color: 'var(--color-accent)' }}>{user.username[0]?.toUpperCase()}</span>
-        </button>
-      )}
+      </div>
     </nav>
+  )
+}
+
+function SidebarAction({ label, title = label, icon, collapsed, active = false, connected = false, onClick }: {
+  label: string
+  title?: string
+  icon: React.ReactNode
+  collapsed: boolean
+  active?: boolean
+  connected?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button className="sidebar-item" data-active={active} onClick={onClick} title={title} aria-label={title}>
+      <span className="sidebar-icon">
+        {icon}
+        {connected && <span className="sidebar-dot" />}
+      </span>
+      {!collapsed && <span className="sidebar-label">{label}</span>}
+    </button>
   )
 }

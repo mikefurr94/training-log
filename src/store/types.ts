@@ -297,6 +297,8 @@ export interface AppActions {
   setView: (view: CalendarView) => void
   setAnchorDate: (date: Date) => void
   goToToday: () => void
+  sidebarCollapsed: boolean
+  setSidebarCollapsed: (collapsed: boolean) => void
   reviewScope: ReviewScope
   setReviewScope: (scope: ReviewScope) => void
 
